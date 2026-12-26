@@ -1,0 +1,10 @@
+.git
+.gradle
+.idea
+build
+app/build
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks

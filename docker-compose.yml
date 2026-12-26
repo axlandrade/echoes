@@ -1,0 +1,17 @@
+services:
+  android:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: echoes-android-builder:jdk17-sdk35
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - echoes-gradle-cache:/gradle-cache
+    environment:
+      GRADLE_USER_HOME: /gradle-cache
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_SDK_ROOT: /opt/android-sdk
+
+volumes:
+  echoes-gradle-cache:
