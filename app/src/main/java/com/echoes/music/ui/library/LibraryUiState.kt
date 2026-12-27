@@ -30,7 +30,7 @@ sealed interface SelectedCollection {
         val albumCount: Int
     ) : SelectedCollection {
         override val title: String get() = artistName
-        override val subtitle: String get() = "$albumCount álbuns"
+        override val subtitle: String get() = ""
         override val artworkUri: String? get() = null
     }
 

@@ -80,15 +80,15 @@ object TrackMediaItemMapper {
 
         return Track(
             id = id,
-            title = metadata.title?.toString().orEmpty().ifBlank { "Faixa sem título" },
-            artist = metadata.artist?.toString().orEmpty().ifBlank { "Artista desconhecido" },
+            title = metadata.title?.toString().orEmpty().ifBlank { "Untitled track" },
+            artist = metadata.artist?.toString().orEmpty().ifBlank { "Unknown artist" },
             artistId = extras?.getLong(EXTRA_ARTIST_ID) ?: 0L,
-            album = metadata.albumTitle?.toString().orEmpty().ifBlank { "Álbum desconhecido" },
+            album = metadata.albumTitle?.toString().orEmpty().ifBlank { "Unknown album" },
             albumId = extras?.getLong(EXTRA_ALBUM_ID) ?: 0L,
             durationMs = extras?.getLong(EXTRA_DURATION_MS) ?: 0L,
             contentUri = contentUriString,
             albumArtUri = albumArtUriString,
-            folderName = extras?.getString(EXTRA_FOLDER_NAME).orEmpty().ifBlank { "Músicas" },
+            folderName = extras?.getString(EXTRA_FOLDER_NAME).orEmpty().ifBlank { "Music" },
             folderPath = extras?.getString(EXTRA_FOLDER_PATH).orEmpty().ifBlank { "Music" },
             dateAddedEpochSeconds = extras?.getLong(EXTRA_DATE_ADDED) ?: 0L
         )

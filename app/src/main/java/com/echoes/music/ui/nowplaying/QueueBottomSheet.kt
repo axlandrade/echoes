@@ -82,7 +82,7 @@ fun QueueBottomSheet(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${queue.size} faixas",
+                    text = stringResource(R.string.queue_tracks_count, queue.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

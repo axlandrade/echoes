@@ -29,10 +29,20 @@
     <string name="search_empty_subtitle">Tente buscar outro título, artista ou álbum.</string>
     <string name="library_refresh_cta">Atualizar biblioteca</string>
     <string name="library_scanning">Escaneando músicas locais…</string>
+    <string name="local_tracks_count">%1$d faixas locais</string>
+    <string name="albums_count">%1$d álbuns</string>
+    <string name="artist_albums_songs_count">%1$d álbuns • %2$d músicas</string>
+    <string name="folder_songs_path">%1$d músicas • %2$s</string>
+    <string name="album_artist_songs">%1$s • %2$d músicas</string>
+    <string name="unknown_track">Faixa sem título</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_album">Álbum desconhecido</string>
 
     <!-- Now Playing & Queue -->
     <string name="now_playing_header">Tocando Agora</string>
+    <string name="queue_position_of_total">%1$d de %2$d</string>
     <string name="queue_title">Fila de Reprodução</string>
+    <string name="queue_tracks_count">%1$d faixas</string>
     <string name="queue_empty">Nenhuma faixa na fila.</string>
     <string name="cd_play_pause">Reproduzir ou pausar</string>
     <string name="cd_next">Próxima faixa</string>

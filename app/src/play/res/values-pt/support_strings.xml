@@ -16,4 +16,14 @@
 
     <string name="support_thank_you_title">Obrigado por apoiar o Echoes!</string>
     <string name="support_thank_you_body">Seu apoio mantém este app open source, sem anúncios e em constante evolução. Todos os extras cosméticos estão liberados.</string>
+
+    <string name="billing_unavailable">Google Play indisponível no momento.</string>
+    <string name="billing_item_unavailable">Item de apoio indisponível no momento.</string>
+    <string name="billing_launch_failed">Não foi possível iniciar a compra (código %1$d).</string>
+    <string name="billing_no_connection">Sem conexão com a Google Play Store.</string>
+    <string name="billing_query_failed">Falha ao consultar compras na Google Play.</string>
+    <string name="billing_no_previous_purchase">Nenhuma compra anterior encontrada nesta conta.</string>
+    <string name="billing_pending">Pagamento pendente de confirmação pela Google Play.</string>
+    <string name="billing_complete_failed">Não foi possível concluir a compra (código %1$d).</string>
+    <string name="billing_ack_failed">Erro ao confirmar a compra. Toque em Restaurar compra.</string>
 </resources>

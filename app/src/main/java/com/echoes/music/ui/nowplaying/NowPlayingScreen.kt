@@ -150,7 +150,11 @@ fun NowPlayingScreen(
                         )
                         if (playbackState.queue.isNotEmpty() && playbackState.currentQueueIndex >= 0) {
                             Text(
-                                text = "${playbackState.currentQueueIndex + 1} de ${playbackState.queue.size}",
+                                text = stringResource(
+                                    R.string.queue_position_of_total,
+                                    playbackState.currentQueueIndex + 1,
+                                    playbackState.queue.size
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                             )

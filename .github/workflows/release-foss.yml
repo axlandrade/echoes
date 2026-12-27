@@ -39,14 +39,36 @@ jobs:
       - name: Build FOSS Release APK
         run: ./gradlew assembleFossRelease --stacktrace
 
-      - name: Rename APK and Generate SHA-256 Checksum
+      - name: Package APK, Checksum, and Release Notes
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
           APK_SOURCE=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
-          echo "Found built APK: $APK_SOURCE"
           APK_TARGET="echoes-foss-${TAG_NAME}.apk"
           cp "$APK_SOURCE" "$APK_TARGET"
-          sha256sum "$APK_TARGET" > "${APK_TARGET}.sha256"
+          SHA256_Line=$(sha256sum "$APK_TARGET")
+          echo "$SHA256_Line" > "${APK_TARGET}.sha256"
+
+          LATEST_CHANGELOG=$(ls -1v fastlane/metadata/android/en-US/changelogs/*.txt 2>/dev/null | tail -n 1 || true)
+          {
+            echo "## 🎧 Echoes ${TAG_NAME} (FOSS)"
+            echo ""
+            if [ -n "$LATEST_CHANGELOG" ] && [ -f "$LATEST_CHANGELOG" ]; then
+              cat "$LATEST_CHANGELOG"
+              echo ""
+            fi
+            echo "---"
+            echo ""
+            echo "### 📦 Installation & Verification (SHA-256)"
+            echo ""
+            echo "Download and install \`${APK_TARGET}\` (Android 8.0+ / API 26+, 100% FOSS — zero trackers, zero proprietary dependencies, no \`INTERNET\` permission):"
+            echo ""
+            echo '```text'
+            echo "$SHA256_Line"
+            echo '```'
+            echo ""
+            echo "- **Obtainium:** add \`https://github.com/axlandrade/echoes\` in Obtainium (optional APK filter: \`echoes-foss-.*\\.apk$\`) for automatic updates."
+          } > release_body.md
+
           echo "RELEASE_APK=${APK_TARGET}" >> "$GITHUB_ENV"
           echo "RELEASE_SHA=${APK_TARGET}.sha256" >> "$GITHUB_ENV"
 
@@ -54,6 +76,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: "Echoes ${{ github.ref_name }} (FOSS)"
+          body_path: release_body.md
           generate_release_notes: true
           files: |
             ${{ env.RELEASE_APK }}

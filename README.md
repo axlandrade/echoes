@@ -4,14 +4,15 @@
 
 # Echoes
 
-**Player de música local para Android — minimalista, atmosférico, 100% open source e sem anúncios.**
+**A native Android local music player — minimalist, atmospheric, 100% open source, and ad-free.**
 
-[![Licença: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://www.android.com/)
+[![Obtainium](https://img.shields.io/badge/Obtainium-Install%20FOSS-6750A4?logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/axlandrade/echoes)
 
-[Download](#-download) • [Visão Geral](#-visão-geral) • [Recursos](#-recursos) • [Filosofia & Apoio](#-filosofia--apoio) • [Stack Técnica](#-stack-técnica) • [Como Compilar](#-como-compilar) • [Licença](#-licença)
+[Download](#-download) • [Overview](#-overview) • [Features](#-features) • [Philosophy & Support](#-philosophy--support) • [Tech Stack](#-tech-stack) • [Building](#-building-from-source) • [License](#-license)
 
 </div>
 
@@ -19,122 +20,114 @@
 
 ## 📥 Download
 
-- **GitHub Releases (APK FOSS assinado, 100% livre de rastreadores e binários proprietários):**  
-  👉 [**Baixar versão mais recente (`echoes-foss-vX.Y.Z.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
-- **Obtainium (Atualizações automáticas direto do GitHub):**  
-  Adicione a URL `https://github.com/axlandrade/echoes` no [Obtainium](https://github.com/ImranR98/Obtainium) ou abra pelo link direto: `obtainium://add/https://github.com/axlandrade/echoes`.
-- **Guia de Distribuição FOSS (F-Droid, IzzyOnDroid, Obtainium e Aurora Store):** consulte [docs/FOSS_DISTRIBUTION.md](docs/FOSS_DISTRIBUTION.md).
+- **GitHub Releases (Signed FOSS APK — zero trackers, zero proprietary libraries):**  
+  👉 [**Download the latest release (`echoes-foss-vX.Y.Z.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
+- **Obtainium (Automatic updates directly from GitHub Releases):**  
+  Add `https://github.com/axlandrade/echoes` in [Obtainium](https://github.com/ImranR98/Obtainium) or open the direct deep-link: `obtainium://add/https://github.com/axlandrade/echoes`.
+- **FOSS Distribution Guide (F-Droid, IzzyOnDroid, Obtainium, and Aurora Store):** see [docs/FOSS_DISTRIBUTION.md](docs/FOSS_DISTRIBUTION.md).
 
 ---
 
-## ✨ Visão Geral
+## ✨ Overview
 
-O **Echoes** nasceu com um objetivo simples: oferecer uma experiência de audição local linda, fluida e focada exclusivamente na sua música. Sem assinaturas obrigatórias, sem anúncios, sem rastreadores e sem recursos essenciais trancados atrás de paywalls.
+**Echoes** was created with a single goal: to deliver a clean, fluid, distraction-free offline listening experience focused entirely on your music library. No subscriptions, no ads, no trackers, and no essential playback features locked behind paywalls.
 
 <p align="center">
-  <img src="docs/assets/screenshot_library.png" alt="Biblioteca e Mini Player" width="190" />
-  <img src="docs/assets/screenshot_albums.png" alt="Grade de Álbuns" width="190" />
-  <img src="docs/assets/screenshot_now_playing.png" alt="Tocando Agora" width="190" />
-  <img src="docs/assets/screenshot_queue.png" alt="Fila de Reprodução" width="190" />
-  <img src="docs/assets/screenshot_supporter.png" alt="Configurações e Apoio" width="190" />
+  <img src="docs/assets/screenshot_library.png" alt="Library and Mini Player" width="190" />
+  <img src="docs/assets/screenshot_albums.png" alt="Albums Grid" width="190" />
+  <img src="docs/assets/screenshot_now_playing.png" alt="Now Playing" width="190" />
+  <img src="docs/assets/screenshot_queue.png" alt="Playback Queue" width="190" />
+  <img src="docs/assets/screenshot_supporter.png" alt="Settings and Support" width="190" />
 </p>
 
 ---
 
-## 🎧 Recursos
+## 🎧 Features
 
-- **Design Atmosférico (Dark Mode):** Interface limpa em Material 3 com cores dinâmicas sutis extraídas da capa do álbum atual via `Palette`.
-- **Reprodução Robusta em Segundo Plano:** Baseado em **AndroidX Media3** (`ExoPlayer` + `MediaSessionService`), com controles na notificação, tela de bloqueio e suporte completo a comandos Bluetooth.
-- **Organização Prática:** Navegue por **Músicas**, **Álbuns**, **Artistas** e **Pastas**, com busca instantânea em tempo real e ordenação rápida (`A–Z` e `Mais recentes`).
-- **Suporte a Formatos Locais:** Reproduz MP3, FLAC, M4A, WAV e OGG diretamente via `MediaStore`.
-- **Qualidade de Vida:** Pausa automática ao desconectar fones de ouvido (`ACTION_AUDIO_BECOMING_NOISY`) e gerenciamento inteligente de foco de áudio.
-- **Privacidade Total:** Funciona 100% offline (sem permissão `INTERNET` no manifesto), zero coleta de dados ou telemetria.
-
----
-
-## 💜 Filosofia & Apoio
-
-O Echoes é **gratuito, open source e livre de anúncios**. Todas as funcionalidades de reprodução e organização da biblioteca estão disponíveis para todos, para sempre.
-
-Na versão da **Google Play Store**, existe uma **compra única opcional** que funciona como uma doação para apoiar o desenvolvimento contínuo do projeto. Como agradecimento, apoiadores desbloqueiam extras **estritamente cosméticos**, com prévia visual interativa integrada:
-
-- Modo **Preto Puro (AMOLED `#000000`)**
-- Paletas de cores e temas alternativos (*Aurora Teal*, *Âmbar Noturno*, *Nebulosa Rosa*)
-- Estilo alternativo *Editorial Minimalista* para a tela *Tocando Agora*
-- Ícones alternativos do aplicativo
-
-> Não pode ou não quer contribuir financeiramente? Sem problemas — deixar uma estrela ⭐ neste repositório, reportar bugs ou compartilhar o app já ajuda muito!
+- **Atmospheric Dark Design:** Crafted in Material 3 with deep graphite surfaces and subtle dynamic accents extracted from the current album cover art via `Palette`.
+- **Robust Background Playback:** Powered by **AndroidX Media3** (`ExoPlayer` + `MediaSessionService`) with system media notification, lock-screen transport controls, and full Bluetooth/AVRCP support.
+- **Practical Library Organization:** Browse by **Songs**, **Albums**, **Artists**, and **Folders**, with real-time instant search and quick sorting (`A–Z` and `Most recent`).
+- **Local Audio Format Support:** Plays MP3, FLAC, M4A, WAV, and OGG directly via Android's `MediaStore`.
+- **Quality of Life:** Automatic pause when headphones disconnect (`ACTION_AUDIO_BECOMING_NOISY`) and smart audio focus management during calls or notifications.
+- **Verifiable Privacy:** Operates **100% offline** — the app does not declare the `android.permission.INTERNET` permission, with zero data collection or telemetry.
+- **Bilingual UI:** Full English (`en`) and Portuguese (`pt`) localization out of the box.
 
 ---
 
-## 🛠️ Stack Técnica
+## 💜 Philosophy & Support
 
-| Camada | Tecnologia |
+Echoes is **free, open source, and ad-free**. Every audio and library organization feature is free for everyone, forever.
+
+The project ships with two isolated Gradle product flavors (`foss` and `play`):
+- **`foss` (GitHub / F-Droid / IzzyOnDroid / Obtainium):** 100% free of proprietary Google libraries, with **all cosmetic extras unlocked out of the box** and optional voluntary support links ([Ko-fi](https://ko-fi.com/axlandrade), [GitHub Sponsors](https://github.com/sponsors/axlandrade), and Pix).
+- **`play` (Google Play Store):** Includes an optional one-time supporter purchase via Google Play Billing to fund independent maintenance, unlocking strictly **cosmetic** extras as a thank-you:
+  - **Pure Black (AMOLED `#000000`)** theme
+  - Extra accent color palettes (*Aurora Teal*, *Midnight Amber*, *Rose Nebula*)
+  - *Minimal Editorial* layout for the *Now Playing* screen
+  - Alternative app launcher icons
+
+> Can't or don't want to contribute financially? No problem at all — starring ⭐ this repository, reporting bugs, or sharing Echoes with friends already helps tremendously!
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
 | :--- | :--- |
-| **Linguagem** | Kotlin 2.0+ (Coroutines & StateFlow) |
-| **Interface** | Jetpack Compose + Material 3 |
-| **Áudio & Sessão** | AndroidX Media3 (`ExoPlayer`, `MediaSessionService`) |
-| **Arquitetura** | MVVM com fluxo de dados unidirecional |
-| **Imagens & Cores** | Coil + AndroidX Palette |
-| **Preferências** | Jetpack DataStore Preferences |
-| **Monetização** | Google Play Billing Library v7 (abstraída por flavors `foss` e `play`) |
+| **Language** | Kotlin 2.0+ (Coroutines & StateFlow) |
+| **UI** | Jetpack Compose + Material 3 |
+| **Audio & Session** | AndroidX Media3 (`ExoPlayer`, `MediaSessionService`) |
+| **Architecture** | MVVM + Unidirectional Data Flow |
+| **Artwork & Dynamic Color** | Coil + AndroidX Palette |
+| **Preferences** | Jetpack DataStore Preferences |
+| **Distribution Flavors** | Isolated `foss` (pure open source) & `play` (Google Play Billing v7) source sets |
 
 ---
 
-## 🚀 Como Compilar
+## 🚀 Building from Source
 
-### Via Docker (Recomendado e Reproduzível)
+### Via Docker (Recommended & Reproducible)
 
 ```bash
-# 0. Clone o repositório
+# 1. Clone the repository
 git clone https://github.com/axlandrade/echoes.git
 cd echoes
 
-# 1. Construa a imagem isolada com JDK 17 + Android SDK 35
+# 2. Build the isolated container image (JDK 17 + Android SDK 35)
 docker compose build
 
-# 2. Compile os APKs de debug (flavors foss e play)
+# 3. Assemble debug APKs (both foss and play flavors)
 docker compose run --rm android ./gradlew assembleDebug
 
-# 3. Execute testes unitários e Android Lint
+# 4. Run unit tests and Android Lint
 docker compose run --rm android ./gradlew test lintFossDebug lintPlayDebug
 ```
 
-### Localmente (Android Studio / JDK 17+)
+### Locally (Android Studio / JDK 17+)
 
 ```bash
 ./gradlew assembleFossDebug
 ```
 
-> **Nota sobre builds locais:** A camada de compras da Play Store é desacoplada pela interface `SupporterManager`. Ao compilar o flavor padrão `foss`, o projeto não inclui nenhuma biblioteca proprietária nem exige chaves privadas ou configuração da Google Play Console.
+> **Note on local & FOSS builds:** The `foss` flavor is set as `isDefault = true`, disables Google's `dependenciesInfo` block (`includeInApk = false`), contains zero proprietary dependencies, and compiles cleanly without any private keys or Play Console credentials.
 
 ---
 
-## 📦 Assets para Google Play Store
+## 🤝 Contributing
 
-Os recursos gráficos prontos nas dimensões oficiais da Google Play Console encontram-se em `docs/assets/`:
+Contributions are very welcome! If you found a bug or have an idea for an improvement:
 
-- **Ícone de alta resolução (`512 x 512` PNG 32-bit):** `docs/assets/icon.png`
-- **Imagem de recurso / Feature Graphic (`1024 x 500` PNG):** `docs/assets/playstore/feature_graphic.png`
-- **Capturas de tela de smartphone (`1080 x 1920`, proporção `9:16` PNG):** `docs/assets/screenshot_*.png`
-
----
-
-## 🤝 Contribuindo
-
-Contribuições são muito bem-vindas! Se você encontrou um bug ou tem uma ideia de melhoria:
-
-1. Faça um **Fork** do projeto.
-2. Crie uma branch para sua feature (`git checkout -b feat/minha-melhoria`).
-3. Faça o commit das suas alterações (`git commit -m 'feat: adiciona minha melhoria'`).
-4. Envie para o seu fork (`git push origin feat/minha-melhoria`).
-5. Abra um **Pull Request**.
+1. **Fork** the repository.
+2. Create a feature branch (`git checkout -b feat/my-improvement`).
+3. Commit your changes (`git commit -m 'feat: add my improvement'`).
+4. Push to your fork (`git push origin feat/my-improvement`).
+5. Open a **Pull Request**.
 
 ---
 
-## 📄 Licença
+## 📄 License & Privacy
 
-Este projeto é distribuído sob a licença **GNU General Public License v3.0 (GPLv3)**.  
-Você é livre para estudar, modificar e redistribuir o código, desde que qualquer trabalho derivado mantenha a mesma licença aberta.
+This project is distributed under the **GNU General Public License v3.0 (GPLv3)**.  
+You are free to study, modify, and redistribute the code, provided any derivative work retains the same open-source license.
 
-Consulte o arquivo [LICENSE](LICENSE) para mais detalhes e a nossa [Política de Privacidade](PRIVACY_POLICY.md).
+See [LICENSE](LICENSE) for full license terms and our [Privacy Policy](PRIVACY_POLICY.md).

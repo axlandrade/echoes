@@ -76,11 +76,11 @@ object LibraryOrganizer {
 
         if (cleanedLegacy != null) {
             val folderName = cleanedLegacy.substringAfterLast('/')
-                .ifBlank { "Armazenamento interno" }
+                .ifBlank { "Internal storage" }
             return folderName to cleanedLegacy
         }
 
-        return "Músicas" to "Music"
+        return "Music" to "Music"
     }
 
     fun normalizeMetadata(rawValue: String?, fallback: String): String {

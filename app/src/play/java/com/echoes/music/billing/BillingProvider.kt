@@ -17,6 +17,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
+import com.echoes.music.R
 import com.echoes.music.domain.repository.PreferencesRepository
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ class PlaySupporterManager(
     private val preferencesRepository: PreferencesRepository
 ) : SupporterManager {
 
+    private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val connectionMutex = Mutex()
     private var cachedProductDetails: ProductDetails? = null
@@ -105,7 +107,7 @@ class PlaySupporterManager(
                 it.copy(
                     isProcessing = false,
                     isBillingAvailable = false,
-                    statusMessage = "Google Play indisponível no momento."
+                    statusMessage = appContext.getString(R.string.billing_unavailable)
                 )
             }
             return
@@ -116,7 +118,7 @@ class PlaySupporterManager(
             _state.update {
                 it.copy(
                     isProcessing = false,
-                    statusMessage = "Item de apoio indisponível no momento."
+                    statusMessage = appContext.getString(R.string.billing_item_unavailable)
                 )
             }
             return
@@ -135,7 +137,10 @@ class PlaySupporterManager(
             _state.update {
                 it.copy(
                     isProcessing = false,
-                    statusMessage = "Não foi possível iniciar a compra (código ${launchResult.responseCode})."
+                    statusMessage = appContext.getString(
+                        R.string.billing_launch_failed,
+                        launchResult.responseCode
+                    )
                 )
             }
         }
@@ -148,7 +153,7 @@ class PlaySupporterManager(
             _state.update {
                 it.copy(
                     isProcessing = false,
-                    statusMessage = "Sem conexão com a Google Play Store."
+                    statusMessage = appContext.getString(R.string.billing_no_connection)
                 )
             }
             return
@@ -232,7 +237,7 @@ class PlaySupporterManager(
                 it.copy(
                     isProcessing = false,
                     statusMessage = if (showFeedback) {
-                        "Falha ao consultar compras na Google Play."
+                        appContext.getString(R.string.billing_query_failed)
                     } else {
                         it.statusMessage
                     }
@@ -256,7 +261,7 @@ class PlaySupporterManager(
                     isSupporter = false,
                     isProcessing = false,
                     statusMessage = if (showFeedback) {
-                        "Nenhuma compra anterior encontrada nesta conta."
+                        appContext.getString(R.string.billing_no_previous_purchase)
                     } else {
                         it.statusMessage
                     }
@@ -284,7 +289,7 @@ class PlaySupporterManager(
                         _state.update {
                             it.copy(
                                 isProcessing = false,
-                                statusMessage = "Pagamento pendente de confirmação pela Google Play."
+                                statusMessage = appContext.getString(R.string.billing_pending)
                             )
                         }
                     }
@@ -301,7 +306,10 @@ class PlaySupporterManager(
                 _state.update {
                     it.copy(
                         isProcessing = false,
-                        statusMessage = "Não foi possível concluir a compra (código ${billingResult.responseCode})."
+                        statusMessage = appContext.getString(
+                            R.string.billing_complete_failed,
+                            billingResult.responseCode
+                        )
                     )
                 }
             }
@@ -318,7 +326,7 @@ class PlaySupporterManager(
                 _state.update {
                     it.copy(
                         isProcessing = false,
-                        statusMessage = "Erro ao confirmar a compra. Toque em Restaurar compra."
+                        statusMessage = appContext.getString(R.string.billing_ack_failed)
                     )
                 }
                 return

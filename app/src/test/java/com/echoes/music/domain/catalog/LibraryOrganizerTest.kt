@@ -79,9 +79,9 @@ class LibraryOrganizerTest {
 
     @Test
     fun `normalizeMetadata replaces blank or unknown tags with fallback`() {
-        assertEquals("Artista desconhecido", LibraryOrganizer.normalizeMetadata("<unknown>", "Artista desconhecido"))
-        assertEquals("Artista desconhecido", LibraryOrganizer.normalizeMetadata("   ", "Artista desconhecido"))
-        assertEquals("Lumen Drift", LibraryOrganizer.normalizeMetadata(" Lumen Drift ", "Artista desconhecido"))
+        assertEquals("Unknown artist", LibraryOrganizer.normalizeMetadata("<unknown>", "Unknown artist"))
+        assertEquals("Unknown artist", LibraryOrganizer.normalizeMetadata("   ", "Unknown artist"))
+        assertEquals("Lumen Drift", LibraryOrganizer.normalizeMetadata(" Lumen Drift ", "Unknown artist"))
     }
 
     @Test

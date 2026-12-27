@@ -258,8 +258,15 @@ private fun LibraryTopBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val resolvedSubtitle = when (selectedCollection) {
+                    is SelectedCollection.ArtistDetail -> stringResource(
+                        R.string.albums_count,
+                        selectedCollection.albumCount
+                    )
+                    else -> selectedCollection.subtitle
+                }
                 Text(
-                    text = selectedCollection.subtitle,
+                    text = resolvedSubtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -277,7 +284,7 @@ private fun LibraryTopBar(
                     text = if (isRefreshing) {
                         stringResource(R.string.library_scanning)
                     } else {
-                        "$allTracksCount faixas locais"
+                        stringResource(R.string.local_tracks_count, allTracksCount)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -594,7 +601,11 @@ private fun ArtistsTabContent(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${artist.albumCount} álbuns • ${artist.trackCount} músicas",
+                            text = stringResource(
+                                R.string.artist_albums_songs_count,
+                                artist.albumCount,
+                                artist.trackCount
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -673,7 +684,11 @@ private fun FoldersTabContent(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${folder.trackCount} músicas • ${folder.path}",
+                            text = stringResource(
+                                R.string.folder_songs_path,
+                                folder.trackCount,
+                                folder.path
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -747,7 +762,11 @@ private fun CollectionDetailContent(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${collection.subtitle} • ${tracks.size} músicas",
+                                    text = stringResource(
+                                        R.string.album_artist_songs,
+                                        collection.subtitle,
+                                        tracks.size
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

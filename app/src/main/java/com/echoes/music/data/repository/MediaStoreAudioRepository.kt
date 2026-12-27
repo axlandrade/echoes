@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import com.echoes.music.R
 import com.echoes.music.domain.catalog.LibraryOrganizer
 import com.echoes.music.domain.model.Track
 import com.echoes.music.domain.repository.AudioLibraryRepository
@@ -153,16 +154,17 @@ class MediaStoreAudioRepository(
 
                 val id = cursor.getLong(idCol)
                 val rawTitle = cursor.getString(titleCol)
-                val fallbackTitle = displayName?.substringBeforeLast('.') ?: "Faixa sem título"
+                val fallbackTitle = displayName?.substringBeforeLast('.')
+                    ?: appContext.getString(R.string.unknown_track)
                 val title = LibraryOrganizer.normalizeMetadata(rawTitle, fallbackTitle)
                 val artist = LibraryOrganizer.normalizeMetadata(
                     cursor.getString(artistCol),
-                    "Artista desconhecido"
+                    appContext.getString(R.string.unknown_artist)
                 )
                 val artistId = cursor.getLong(artistIdCol)
                 val album = LibraryOrganizer.normalizeMetadata(
                     cursor.getString(albumCol),
-                    "Álbum desconhecido"
+                    appContext.getString(R.string.unknown_album)
                 )
                 val albumId = cursor.getLong(albumIdCol)
                 val durationMs = cursor.getLong(durationCol)

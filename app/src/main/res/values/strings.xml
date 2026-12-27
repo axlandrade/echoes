@@ -29,10 +29,20 @@
     <string name="search_empty_subtitle">Try searching for another title, artist, or album.</string>
     <string name="library_refresh_cta">Refresh library</string>
     <string name="library_scanning">Scanning local music…</string>
+    <string name="local_tracks_count">%1$d local tracks</string>
+    <string name="albums_count">%1$d albums</string>
+    <string name="artist_albums_songs_count">%1$d albums • %2$d songs</string>
+    <string name="folder_songs_path">%1$d songs • %2$s</string>
+    <string name="album_artist_songs">%1$s • %2$d songs</string>
+    <string name="unknown_track">Untitled track</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
 
     <!-- Now Playing & Queue -->
     <string name="now_playing_header">Now Playing</string>
+    <string name="queue_position_of_total">%1$d of %2$d</string>
     <string name="queue_title">Playback Queue</string>
+    <string name="queue_tracks_count">%1$d tracks</string>
     <string name="queue_empty">No tracks in queue.</string>
     <string name="cd_play_pause">Play or pause</string>
     <string name="cd_next">Next track</string>
