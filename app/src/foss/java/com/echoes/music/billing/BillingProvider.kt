@@ -3,28 +3,19 @@ package com.echoes.music.billing
 import android.app.Activity
 import android.content.Context
 import com.echoes.music.domain.repository.PreferencesRepository
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
- * Pure open-source implementation of [SupporterManager] for GitHub / FOSS builds.
- * Contains zero proprietary dependencies and persists local supporter preview toggles
- * in [PreferencesRepository].
+ * Pure Open Source (`foss`) implementation of [SupporterManager].
+ * Zero proprietary dependencies; [isSupporter] is permanently `true` with all
+ * cosmetic features unlocked by default.
  */
-class FossSupporterManager(
-    private val preferencesRepository: PreferencesRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate
-) : SupporterManager {
+class FossSupporterManager : SupporterManager {
 
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val _isSupporter = MutableStateFlow(true)
+    override val isSupporter: StateFlow<Boolean> = _isSupporter.asStateFlow()
 
     private val _state = MutableStateFlow(
         SupporterState(
@@ -32,66 +23,25 @@ class FossSupporterManager(
             formattedPrice = null,
             isBillingAvailable = false,
             isProcessing = false,
-            distributionChannel = "foss",
             statusMessage = null
         )
     )
     override val state: StateFlow<SupporterState> = _state.asStateFlow()
 
-    init {
-        scope.launch {
-            preferencesRepository.themePreferences.collect { prefs ->
-                _state.update { current ->
-                    current.copy(isSupporter = prefs.supporterUnlocked)
-                }
-            }
-        }
-    }
+    override suspend fun refreshStatus() = Unit
 
-    override suspend fun refreshStatus() {
-        val unlocked = preferencesRepository.themePreferences.first().supporterUnlocked
-        _state.update { it.copy(isSupporter = unlocked) }
-    }
+    override suspend fun launchSupportFlow(activity: Activity) = Unit
 
-    override suspend fun launchSupportFlow(activity: Activity) {
-        toggleLocalSupporterMode()
-    }
+    override suspend fun restorePurchases() = Unit
 
-    override suspend fun restorePurchases() {
-        preferencesRepository.setSupporterUnlocked(true)
-        _state.update {
-            it.copy(
-                isSupporter = true,
-                statusMessage = "Extras cosméticos ativados na build Open Source."
-            )
-        }
-    }
-
-    override fun clearStatusMessage() {
-        _state.update { it.copy(statusMessage = null) }
-    }
-
-    private suspend fun toggleLocalSupporterMode() {
-        val nextUnlocked = !_state.value.isSupporter
-        preferencesRepository.setSupporterUnlocked(nextUnlocked)
-        _state.update {
-            it.copy(
-                isSupporter = nextUnlocked,
-                statusMessage = if (nextUnlocked) {
-                    "Modo Apoiador ativado (build FOSS)."
-                } else {
-                    "Modo Padrão ativado para pré-visualização."
-                }
-            )
-        }
-    }
+    override fun clearStatusMessage() = Unit
 }
 
 object BillingProvider {
     fun create(
         @Suppress("UNUSED_PARAMETER") context: Context,
-        preferencesRepository: PreferencesRepository
+        @Suppress("UNUSED_PARAMETER") preferencesRepository: PreferencesRepository
     ): SupporterManager {
-        return FossSupporterManager(preferencesRepository = preferencesRepository)
+        return FossSupporterManager()
     }
 }

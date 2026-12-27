@@ -13,10 +13,7 @@ import com.echoes.music.player.PlayerController
 
 class AppContainer(context: Context) {
     val audioLibraryRepository: AudioLibraryRepository = MediaStoreAudioRepository(context)
-    val preferencesRepository: PreferencesRepository = DataStorePreferencesRepository(
-        context = context,
-        defaultSupporterUnlocked = BuildConfig.DISTRIBUTION_CHANNEL == "foss"
-    )
+    val preferencesRepository: PreferencesRepository = DataStorePreferencesRepository(context)
     val supporterManager: SupporterManager = BillingProvider.create(
         context = context,
         preferencesRepository = preferencesRepository

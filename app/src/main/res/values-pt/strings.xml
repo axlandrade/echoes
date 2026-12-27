@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Echoes</string>
+    <string name="tagline">Sua música local. Minimalista, atmosférica e livre.</string>
+
+    <!-- Permission screen -->
+    <string name="permission_title">Sua música, no seu dispositivo</string>
+    <string name="permission_explanation" formatted="false">Para exibir e reproduzir suas faixas locais, o Echoes precisa de permissão de leitura dos arquivos de áudio. Tudo funciona 100% offline, sem coleta de dados ou acesso à internet.</string>
+    <string name="permission_denied_explanation">Sem acesso aos arquivos de áudio, o Echoes não consegue listar suas músicas locais. Você pode conceder a permissão abaixo ou ativá-la nas configurações do Android.</string>
+    <string name="permission_grant_cta">Permitir acesso às músicas</string>
+    <string name="permission_open_settings">Abrir configurações do aplicativo</string>
+    <string name="badge_offline" formatted="false">100% Offline</string>
+    <string name="badge_formats">MP3 • FLAC • M4A • WAV • OGG</string>
+    <string name="badge_no_ads">Zero Anúncios</string>
+
+    <!-- Library Screen -->
+    <string name="tab_songs">Músicas</string>
+    <string name="tab_albums">Álbuns</string>
+    <string name="tab_artists">Artistas</string>
+    <string name="tab_folders">Pastas</string>
+    <string name="search_placeholder">Buscar título, artista ou álbum…</string>
+    <string name="sort_az">A–Z</string>
+    <string name="sort_recent">Mais recentes</string>
+    <string name="action_play_all">Reproduzir</string>
+    <string name="action_shuffle_all">Aleatório</string>
+    <string name="library_empty_title">Nenhuma música encontrada</string>
+    <string name="library_empty_subtitle">Adicione arquivos MP3, FLAC, M4A, WAV ou OGG ao armazenamento do seu dispositivo e toque em atualizar.</string>
+    <string name="search_empty_title">Nenhum resultado</string>
+    <string name="search_empty_subtitle">Tente buscar outro título, artista ou álbum.</string>
+    <string name="library_refresh_cta">Atualizar biblioteca</string>
+    <string name="library_scanning">Escaneando músicas locais…</string>
+
+    <!-- Now Playing & Queue -->
+    <string name="now_playing_header">Tocando Agora</string>
+    <string name="queue_title">Fila de Reprodução</string>
+    <string name="queue_empty">Nenhuma faixa na fila.</string>
+    <string name="cd_play_pause">Reproduzir ou pausar</string>
+    <string name="cd_next">Próxima faixa</string>
+    <string name="cd_previous">Faixa anterior</string>
+    <string name="cd_shuffle">Modo aleatório</string>
+    <string name="cd_repeat">Modo de repetição</string>
+    <string name="cd_open_queue">Abrir fila de reprodução</string>
+    <string name="cd_collapse_player">Recolher reprodutor</string>
+    <string name="cd_settings">Configurações e Apoio</string>
+
+    <!-- Settings Common -->
+    <string name="settings_title">Configurações</string>
+    <string name="cosmetics_section_title">Aparência &amp; Extras Cosméticos</string>
+    <string name="cosmetic_amoled_label">Preto Puro (AMOLED)</string>
+    <string name="cosmetic_amoled_desc">Fundo #000000 absoluto para telas OLED.</string>
+    <string name="cosmetic_palette_label">Paleta de Cores</string>
+    <string name="palette_dynamic">Capa Dinâmica</string>
+    <string name="palette_violet">Violeta Echo</string>
+    <string name="palette_aurora">Aurora Teal</string>
+    <string name="palette_amber">Âmbar Noturno</string>
+    <string name="palette_rose">Nebulosa Rosa</string>
+    <string name="cosmetic_now_playing_label">Estilo da Tela \"Tocando Agora\"</string>
+    <string name="style_classic">Clássico Atmosférico</string>
+    <string name="style_minimal">Editorial Minimalista</string>
+    <string name="cosmetic_icon_label">Ícone do Aplicativo</string>
+    <string name="icon_default">Echoes Grafite</string>
+    <string name="icon_amber">AMOLED Âmbar</string>
+    <string name="icon_aurora">Aurora Noturna</string>
+    <string name="supporter_tag">Apoiador</string>
+    <string name="about_section_title">Código Aberto &amp; Licença</string>
+    <string name="about_open_source_body">O Echoes é software livre distribuído sob a licença GNU GPLv3, sem anúncios, sem rastreadores e sem permissão de acesso à internet no aplicativo.</string>
+    <string name="about_github_cta">Ver código-fonte no GitHub</string>
+</resources>

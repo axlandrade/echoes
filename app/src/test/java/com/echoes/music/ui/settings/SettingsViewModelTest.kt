@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,12 +31,14 @@ class SettingsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private class FakeSupporterManager(initialSupporter: Boolean) : SupporterManager {
+        private val _isSupporter = MutableStateFlow(initialSupporter)
+        override val isSupporter: StateFlow<Boolean> = _isSupporter
+
         private val _state = MutableStateFlow(
             SupporterState(
                 isSupporter = initialSupporter,
                 formattedPrice = "R$ 14,90",
-                isBillingAvailable = true,
-                distributionChannel = "play"
+                isBillingAvailable = true
             )
         )
         override val state: StateFlow<SupporterState> = _state
@@ -43,15 +46,20 @@ class SettingsViewModelTest {
         override suspend fun refreshStatus() = Unit
 
         override suspend fun launchSupportFlow(activity: Activity) {
-            _state.value = _state.value.copy(isSupporter = true)
+            setUnlocked(true)
         }
 
         override suspend fun restorePurchases() {
-            _state.value = _state.value.copy(isSupporter = true)
+            setUnlocked(true)
         }
 
         override fun clearStatusMessage() {
             _state.value = _state.value.copy(statusMessage = null)
+        }
+
+        private fun setUnlocked(unlocked: Boolean) {
+            _isSupporter.value = unlocked
+            _state.value = _state.value.copy(isSupporter = unlocked)
         }
     }
 
@@ -66,7 +74,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `when not supporter, tapping supporter cosmetics enables live preview without persisting`() = runTest {
+    fun `when isSupporter is false, free cosmetics persist while supporter cosmetics remain locked`() = runTest {
         val prefsRepo = InitialPreferencesRepository()
         val supporterManager = FakeSupporterManager(initialSupporter = false)
         var appliedIcon: AppIconVariant? = null
@@ -81,35 +89,28 @@ class SettingsViewModelTest {
             viewModel.uiState.collect {}
         }
 
+        assertFalse(viewModel.uiState.value.isSupporter)
+
         // Free palette persists immediately
         viewModel.selectAccentPalette(AccentPalette.ECHO_VIOLET)
         assertEquals(AccentPalette.ECHO_VIOLET, prefsRepo.themePreferences.first().accentPalette)
-        assertFalse(viewModel.uiState.value.isShowingLockedPreview)
 
-        // Supporter cosmetics enter live preview without mutating saved preferences
+        // Supporter-only cosmetics are strictly ignored while locked
         viewModel.selectPureBlackAmoled(true)
         viewModel.selectAccentPalette(AccentPalette.AURORA_TEAL)
         viewModel.selectNowPlayingStyle(NowPlayingStyle.MINIMAL_EDGE)
         viewModel.selectAppIconVariant(AppIconVariant.AMOLED_AMBER)
 
-        assertTrue(viewModel.uiState.value.isShowingLockedPreview)
-        assertTrue(viewModel.uiState.value.previewPureBlackAmoled)
-        assertEquals(AccentPalette.AURORA_TEAL, viewModel.uiState.value.previewAccentPalette)
-        assertEquals(NowPlayingStyle.MINIMAL_EDGE, viewModel.uiState.value.previewNowPlayingStyle)
-
-        // Saved preferences remain untouched
-        assertFalse(prefsRepo.themePreferences.first().pureBlackAmoled)
-        assertEquals(AccentPalette.ECHO_VIOLET, prefsRepo.themePreferences.first().accentPalette)
-        assertEquals(null, appliedIcon)
-
-        // Resetting preview restores clean state
-        viewModel.resetLockedPreview()
-        assertFalse(viewModel.uiState.value.isShowingLockedPreview)
-        assertFalse(viewModel.uiState.value.previewPureBlackAmoled)
+        val saved = prefsRepo.themePreferences.first()
+        assertFalse(saved.pureBlackAmoled)
+        assertEquals(AccentPalette.ECHO_VIOLET, saved.accentPalette)
+        assertEquals(NowPlayingStyle.ATMOSPHERIC_CLASSIC, saved.nowPlayingStyle)
+        assertEquals(AppIconVariant.DEFAULT_GRAPHITE, saved.appIconVariant)
+        assertNull(appliedIcon)
     }
 
     @Test
-    fun `when supporter is unlocked, all cosmetics persist and launcher icon callback fires`() = runTest {
+    fun `when isSupporter is true, all cosmetic extras persist and launcher icon callback fires`() = runTest {
         val prefsRepo = InitialPreferencesRepository()
         val supporterManager = FakeSupporterManager(initialSupporter = false)
         var appliedIcon: AppIconVariant? = null
@@ -125,7 +126,7 @@ class SettingsViewModelTest {
         }
 
         viewModel.restorePurchases()
-        assertTrue(viewModel.uiState.value.supporterState.isSupporter)
+        assertTrue(viewModel.uiState.value.isSupporter)
 
         viewModel.selectPureBlackAmoled(true)
         viewModel.selectAccentPalette(AccentPalette.AMBER_GLOW)

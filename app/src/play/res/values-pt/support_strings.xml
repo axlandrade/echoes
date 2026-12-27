@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="support_title">Apoiar o Echoes</string>
+    <string name="support_motivational_text" formatted="false">O Echoes é um projeto independente e open source (GPLv3) feito com cuidado — 100% livre de anúncios, rastreadores e funções essenciais trancadas.\n\nTodos os recursos de áudio são gratuitos para sempre. Se você gosta de usar o Echoes, esta compra única opcional me ajuda a manter o projeto vivo, corrigir bugs e criar novidades.</string>
+
+    <string name="support_cosmetics_title">Extras cosméticos liberados como agradecimento</string>
+    <string name="support_cosmetic_amoled">Tema Preto Puro (AMOLED)</string>
+    <string name="support_cosmetic_palettes">Paletas de cores extras</string>
+    <string name="support_cosmetic_now_playing">Estilos alternativos da tela \"Tocando Agora\"</string>
+    <string name="support_cosmetic_icons">Ícones alternativos do app</string>
+    <string name="support_no_audio_lock_note">Nenhum recurso de áudio ou reprodução é bloqueado por esta compra.</string>
+
+    <string name="support_buy_button">Apoiar o Echoes (%1$s)</string>
+    <string name="support_buy_button_no_price">Apoiar o Echoes</string>
+    <string name="support_restore_button">Restaurar compra</string>
+
+    <string name="support_thank_you_title">Obrigado por apoiar o Echoes!</string>
+    <string name="support_thank_you_body">Seu apoio mantém este app open source, sem anúncios e em constante evolução. Todos os extras cosméticos estão liberados.</string>
+</resources>

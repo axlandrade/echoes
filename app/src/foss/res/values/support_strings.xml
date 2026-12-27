@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="support_title">Support Echoes</string>
+    <string name="support_motivational_text" formatted="false">This FOSS edition of Echoes is 100% free, complete, open source (GPLv3), and free of ads or trackers — with all cosmetic extras already unlocked.\n\nEchoes is built and maintained independently. If the app makes your day better, voluntary donations help me dedicate more time to updates, fixes, and new features.</string>
+
+    <string name="support_kofi_button">Support on Ko-fi</string>
+    <string name="support_github_sponsors_button">GitHub Sponsors</string>
+    <string name="support_pix_title">Pix (Brazil)</string>
+    <string name="support_pix_copy_button">Copy key</string>
+    <string name="support_pix_copied">Pix key copied!</string>
+</resources>

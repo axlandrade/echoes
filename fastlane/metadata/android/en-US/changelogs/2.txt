@@ -1,0 +1,5 @@
+Update v0.1.1:
+• Strict source-set separation between FOSS and Play product flavors
+• FOSS edition 100% unlocked out of the box with voluntary support links (Ko-fi, GitHub Sponsors, and Pix)
+• Full bilingual support (English and Portuguese)
+• Fastlane metadata and automated FOSS GitHub Releases

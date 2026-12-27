@@ -59,7 +59,7 @@ fun EchoesApp(appContainer: AppContainer) {
 
     val themePrefs by appContainer.preferencesRepository.themePreferences
         .collectAsState(initial = ThemePreferences())
-    val supporterState by appContainer.supporterManager.state.collectAsState()
+    val isSupporter by appContainer.supporterManager.isSupporter.collectAsState()
     val playbackState by appContainer.playerController.playbackState.collectAsState()
 
     val libraryViewModel: LibraryViewModel = viewModel(
@@ -95,14 +95,14 @@ fun EchoesApp(appContainer: AppContainer) {
         albumArtUri = playbackState.currentTrack?.albumArtUri
     )
 
-    // Enforce cosmetic unlock gating cleanly at the root theme level
-    val activePureBlack = supporterState.isSupporter && themePrefs.pureBlackAmoled
-    val activePalette = if (supporterState.isSupporter || !themePrefs.accentPalette.requiresSupporter) {
+    // Enforce cosmetic unlock gating cleanly via SupporterManager.isSupporter
+    val activePureBlack = isSupporter && themePrefs.pureBlackAmoled
+    val activePalette = if (isSupporter || !themePrefs.accentPalette.requiresSupporter) {
         themePrefs.accentPalette
     } else {
         AccentPalette.DYNAMIC_ALBUM
     }
-    val activeNowPlayingStyle = if (supporterState.isSupporter || !themePrefs.nowPlayingStyle.requiresSupporter) {
+    val activeNowPlayingStyle = if (isSupporter || !themePrefs.nowPlayingStyle.requiresSupporter) {
         themePrefs.nowPlayingStyle
     } else {
         NowPlayingStyle.ATMOSPHERIC_CLASSIC
@@ -259,31 +259,22 @@ fun EchoesApp(appContainer: AppContainer) {
                     animationSpec = tween(durationMillis = 260)
                 ) + fadeOut(animationSpec = tween(durationMillis = 180))
             ) {
-                Scaffold(
-                    containerColor = MaterialTheme.colorScheme.background
-                ) { settingsPadding ->
-                    SettingsSupporterScreen(
-                        uiState = settingsUiState,
-                        dynamicAlbumAccent = dynamicAlbumAccent,
-                        onBack = {
-                            settingsViewModel.resetLockedPreview()
-                            isSettingsOpen = false
-                        },
-                        onSupportClick = {
-                            if (activity != null) {
-                                settingsViewModel.launchSupportPurchase(activity)
-                            }
-                        },
-                        onRestorePurchases = settingsViewModel::restorePurchases,
-                        onDismissMessage = settingsViewModel::dismissStatusMessage,
-                        onSelectAmoled = settingsViewModel::selectPureBlackAmoled,
-                        onSelectPalette = settingsViewModel::selectAccentPalette,
-                        onSelectNowPlayingStyle = settingsViewModel::selectNowPlayingStyle,
-                        onSelectAppIcon = settingsViewModel::selectAppIconVariant,
-                        onResetLockedPreview = settingsViewModel::resetLockedPreview,
-                        modifier = Modifier.padding(settingsPadding)
-                    )
-                }
+                SettingsSupporterScreen(
+                    uiState = settingsUiState,
+                    dynamicAlbumAccent = dynamicAlbumAccent,
+                    onBack = { isSettingsOpen = false },
+                    onSupportClick = {
+                        if (activity != null) {
+                            settingsViewModel.launchSupportPurchase(activity)
+                        }
+                    },
+                    onRestorePurchases = settingsViewModel::restorePurchases,
+                    onDismissMessage = settingsViewModel::dismissStatusMessage,
+                    onSelectAmoled = settingsViewModel::selectPureBlackAmoled,
+                    onSelectPalette = settingsViewModel::selectAccentPalette,
+                    onSelectNowPlayingStyle = settingsViewModel::selectNowPlayingStyle,
+                    onSelectAppIcon = settingsViewModel::selectAppIconVariant
+                )
             }
 
             // Full-screen Now Playing overlay expanding smoothly from the bottom

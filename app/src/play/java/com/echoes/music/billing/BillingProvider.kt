@@ -32,8 +32,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Production Google Play Billing v7 implementation for the 'play' flavor.
- * Handles one-time supporter purchase, acknowledgment, restoration, and offline persistence.
+ * Google Play Store (`play`) implementation of [SupporterManager].
+ * Manages the non-consumable one-time supporter purchase, automatic restoration
+ * on startup, and offline caching in [PreferencesRepository].
  */
 class PlaySupporterManager(
     context: Context,
@@ -43,6 +44,19 @@ class PlaySupporterManager(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val connectionMutex = Mutex()
     private var cachedProductDetails: ProductDetails? = null
+
+    private val _isSupporter = MutableStateFlow(false)
+    override val isSupporter: StateFlow<Boolean> = _isSupporter.asStateFlow()
+
+    private val _state = MutableStateFlow(
+        SupporterState(
+            isSupporter = false,
+            formattedPrice = null,
+            isBillingAvailable = false,
+            isProcessing = false
+        )
+    )
+    override val state: StateFlow<SupporterState> = _state.asStateFlow()
 
     private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
         scope.launch {
@@ -59,25 +73,15 @@ class PlaySupporterManager(
         )
         .build()
 
-    private val _state = MutableStateFlow(
-        SupporterState(
-            isSupporter = false,
-            formattedPrice = null,
-            isBillingAvailable = false,
-            isProcessing = false,
-            distributionChannel = "play"
-        )
-    )
-    override val state: StateFlow<SupporterState> = _state.asStateFlow()
-
     init {
         scope.launch {
             preferencesRepository.themePreferences.collect { prefs ->
                 if (prefs.supporterUnlocked) {
-                    _state.update { it.copy(isSupporter = true) }
+                    setUnlockedState(unlocked = true)
                 }
             }
         }
+        // Automatically query product price & restore existing purchase on startup
         scope.launch {
             refreshStatus()
         }
@@ -101,7 +105,7 @@ class PlaySupporterManager(
                 it.copy(
                     isProcessing = false,
                     isBillingAvailable = false,
-                    statusMessage = "Google Play indisponível no momento. Tente novamente mais tarde."
+                    statusMessage = "Google Play indisponível no momento."
                 )
             }
             return
@@ -112,7 +116,7 @@ class PlaySupporterManager(
             _state.update {
                 it.copy(
                     isProcessing = false,
-                    statusMessage = "Pacote de apoio ainda não disponível na Google Play Console."
+                    statusMessage = "Item de apoio indisponível no momento."
                 )
             }
             return
@@ -144,7 +148,7 @@ class PlaySupporterManager(
             _state.update {
                 it.copy(
                     isProcessing = false,
-                    statusMessage = "Sem conexão com a Google Play Store para restaurar compras."
+                    statusMessage = "Sem conexão com a Google Play Store."
                 )
             }
             return
@@ -154,6 +158,17 @@ class PlaySupporterManager(
 
     override fun clearStatusMessage() {
         _state.update { it.copy(statusMessage = null) }
+    }
+
+    private fun setUnlockedState(unlocked: Boolean, message: String? = null) {
+        _isSupporter.value = unlocked
+        _state.update { current ->
+            current.copy(
+                isSupporter = unlocked,
+                isProcessing = false,
+                statusMessage = message ?: current.statusMessage
+            )
+        }
     }
 
     private suspend fun ensureConnected(): Boolean = connectionMutex.withLock {
@@ -217,7 +232,7 @@ class PlaySupporterManager(
                 it.copy(
                     isProcessing = false,
                     statusMessage = if (showFeedback) {
-                        "Falha ao consultar compras anteriores."
+                        "Falha ao consultar compras na Google Play."
                     } else {
                         it.statusMessage
                     }
@@ -232,13 +247,16 @@ class PlaySupporterManager(
         }
 
         if (supporterPurchase != null) {
-            acknowledgeAndUnlock(supporterPurchase, showThankYou = showFeedback)
+            acknowledgeAndUnlock(supporterPurchase)
         } else {
+            preferencesRepository.setSupporterUnlocked(false)
+            _isSupporter.value = false
             _state.update {
                 it.copy(
+                    isSupporter = false,
                     isProcessing = false,
                     statusMessage = if (showFeedback) {
-                        "Nenhuma compra de apoio encontrada nesta conta Google Play."
+                        "Nenhuma compra anterior encontrada nesta conta."
                     } else {
                         it.statusMessage
                     }
@@ -261,27 +279,23 @@ class PlaySupporterManager(
                     return
                 }
                 when (validPurchase.purchaseState) {
-                    Purchase.PurchaseState.PURCHASED -> {
-                        acknowledgeAndUnlock(validPurchase, showThankYou = true)
-                    }
+                    Purchase.PurchaseState.PURCHASED -> acknowledgeAndUnlock(validPurchase)
                     Purchase.PurchaseState.PENDING -> {
                         _state.update {
                             it.copy(
                                 isProcessing = false,
-                                statusMessage = "Pagamento pendente. Os extras cosméticos serão liberados assim que confirmado."
+                                statusMessage = "Pagamento pendente de confirmação pela Google Play."
                             )
                         }
                     }
-                    else -> {
-                        _state.update { it.copy(isProcessing = false) }
-                    }
+                    else -> _state.update { it.copy(isProcessing = false) }
                 }
             }
             BillingResponseCode.USER_CANCELED -> {
                 _state.update { it.copy(isProcessing = false) }
             }
             BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                queryOwnedPurchases(showFeedback = true)
+                queryOwnedPurchases(showFeedback = false)
             }
             else -> {
                 _state.update {
@@ -294,7 +308,7 @@ class PlaySupporterManager(
         }
     }
 
-    private suspend fun acknowledgeAndUnlock(purchase: Purchase, showThankYou: Boolean) {
+    private suspend fun acknowledgeAndUnlock(purchase: Purchase) {
         if (!purchase.isAcknowledged) {
             val ackParams = AcknowledgePurchaseParams.newBuilder()
                 .setPurchaseToken(purchase.purchaseToken)
@@ -304,7 +318,7 @@ class PlaySupporterManager(
                 _state.update {
                     it.copy(
                         isProcessing = false,
-                        statusMessage = "Compra localizada, mas houve erro ao confirmá-la. Toque em Restaurar."
+                        statusMessage = "Erro ao confirmar a compra. Toque em Restaurar compra."
                     )
                 }
                 return
@@ -312,17 +326,7 @@ class PlaySupporterManager(
         }
 
         preferencesRepository.setSupporterUnlocked(true)
-        _state.update {
-            it.copy(
-                isSupporter = true,
-                isProcessing = false,
-                statusMessage = if (showThankYou) {
-                    "Obrigado por apoiar o Echoes! Todos os extras cosméticos foram liberados."
-                } else {
-                    it.statusMessage
-                }
-            )
-        }
+        setUnlockedState(unlocked = true, message = null)
     }
 }
 

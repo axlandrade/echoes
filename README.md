@@ -20,9 +20,10 @@
 ## 📥 Download
 
 - **GitHub Releases (APK FOSS assinado, 100% livre de rastreadores e binários proprietários):**  
-  👉 [**Baixar versão mais recente (`Echoes-v0.1.0-foss.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
+  👉 [**Baixar versão mais recente (`echoes-foss-vX.Y.Z.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
 - **Obtainium (Atualizações automáticas direto do GitHub):**  
   Adicione a URL `https://github.com/axlandrade/echoes` no [Obtainium](https://github.com/ImranR98/Obtainium) ou abra pelo link direto: `obtainium://add/https://github.com/axlandrade/echoes`.
+- **Guia de Distribuição FOSS (F-Droid, IzzyOnDroid, Obtainium e Aurora Store):** consulte [docs/FOSS_DISTRIBUTION.md](docs/FOSS_DISTRIBUTION.md).
 
 ---
 

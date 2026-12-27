@@ -1,0 +1,5 @@
+Atualização v0.1.1:
+• Separação completa entre os flavors FOSS e Play por source sets
+• Edição FOSS 100% desbloqueada por padrão com opções voluntárias de apoio (Ko-fi, GitHub Sponsors e Pix copiável)
+• Suporte bilíngue completo (Português e Inglês)
+• Metadados Fastlane e automação de releases FOSS

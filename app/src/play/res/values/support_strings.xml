@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="support_title">Support Echoes</string>
+    <string name="support_motivational_text" formatted="false">Echoes is an independent, open-source (GPLv3) project built with care — completely free of ads, trackers, and paywalls locking essential features.\n\nEvery audio feature is free for everyone, forever. If you enjoy using Echoes, this optional one-time purchase helps me keep the project alive, fix bugs, and build new features.</string>
+
+    <string name="support_cosmetics_title">Cosmetic extras included as a thank you</string>
+    <string name="support_cosmetic_amoled">Pure Black (AMOLED) theme</string>
+    <string name="support_cosmetic_palettes">Extra color palettes</string>
+    <string name="support_cosmetic_now_playing">Alternative \"Now Playing\" layouts</string>
+    <string name="support_cosmetic_icons">Alternative app icons</string>
+    <string name="support_no_audio_lock_note">No audio or playback features are ever locked behind this purchase.</string>
+
+    <string name="support_buy_button">Support Echoes (%1$s)</string>
+    <string name="support_buy_button_no_price">Support Echoes</string>
+    <string name="support_restore_button">Restore purchase</string>
+
+    <string name="support_thank_you_title">Thank you for supporting Echoes!</string>
+    <string name="support_thank_you_body">Your support keeps this app open source, ad-free, and constantly evolving. All cosmetic extras are unlocked.</string>
+</resources>

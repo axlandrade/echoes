@@ -13,18 +13,20 @@ data class SupporterState(
     val formattedPrice: String? = null,
     val isBillingAvailable: Boolean = false,
     val isProcessing: Boolean = false,
-    val distributionChannel: String = "foss",
     val statusMessage: String? = null
 )
 
 /**
- * Decouples cosmetic supporter unlocks from Google Play Billing so open-source
- * contributors can build and test Echoes without Play Console credentials.
+ * Common supporter contract shared across product flavors without leaking
+ * Google Play Billing types into the main source set.
  *
- * All audio and playback features remain 100% free regardless of this state.
+ * - In `foss`: [isSupporter] is always `true` (100% unlocked out of the box).
+ * - In `play`: [isSupporter] reflects the non-consumable Google Play purchase state.
  */
 interface SupporterManager {
+    val isSupporter: StateFlow<Boolean>
     val state: StateFlow<SupporterState>
+
     suspend fun refreshStatus()
     suspend fun launchSupportFlow(activity: Activity)
     suspend fun restorePurchases()
