@@ -94,7 +94,7 @@ O **IzzyOnDroid** é o maior repositório complementar do ecossistema F-Droid (c
 
 ### Passo a passo
 1. Certifique-se de que a última GitHub Release possui o APK assinado `echoes-foss-vX.Y.Z.apk` anexado.
-2. Acesse https://gitlab.com/IzzyOnDroid/repo/-/issues/new.
+2. Acesse https://codeberg.org/IzzyOnDroid/repodata/issues/new/choose.
 3. Escolha o template de inclusão de app e informe:
    - **Repository URL:** `https://github.com/axlandrade/echoes`
    - **Application ID:** `com.echoes.music`

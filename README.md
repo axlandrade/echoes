@@ -137,4 +137,4 @@ Contribuições são muito bem-vindas! Se você encontrou um bug ou tem uma idei
 Este projeto é distribuído sob a licença **GNU General Public License v3.0 (GPLv3)**.  
 Você é livre para estudar, modificar e redistribuir o código, desde que qualquer trabalho derivado mantenha a mesma licença aberta.
 
-Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
+Consulte o arquivo [LICENSE](LICENSE) para mais detalhes e a nossa [Política de Privacidade](PRIVACY_POLICY.md).
