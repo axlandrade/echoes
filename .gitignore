@@ -24,3 +24,9 @@ play-service-account*.json
 *.aab
 *.ap_
 *.dex
+
+# Website (Astro / Node)
+website/node_modules/
+website/dist/
+website/.astro/
+website/public/assets/

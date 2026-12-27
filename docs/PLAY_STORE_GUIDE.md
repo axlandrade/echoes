@@ -38,7 +38,7 @@ Generated via `./gradlew bundlePlayRelease` inside the reproducible Docker envir
 Under **Policy and programs → App content**, complete each declaration as follows:
 
 1. **Privacy Policy:**
-   - Public URL: `https://github.com/axlandrade/echoes/blob/main/PRIVACY_POLICY.md`
+   - Official Website URL: `https://axlandrade.github.io/echoes/privacy` (or Markdown fallback: `https://github.com/axlandrade/echoes/blob/main/PRIVACY_POLICY.md`)
 2. **Ads:**
    - Select: **"No, my app does not contain ads"**.
 3. **App access:**
