@@ -1,8 +1,31 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use(::load)
+    }
+}
+
+fun signingProp(propKey: String, envKey: String): String? {
+    return keystoreProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+}
+
+val releaseStoreFile = signingProp("storeFile", "ECHOES_KEYSTORE_PATH")
+val releaseStorePassword = signingProp("storePassword", "ECHOES_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingProp("keyAlias", "ECHOES_KEY_ALIAS")
+val releaseKeyPassword = signingProp("keyPassword", "ECHOES_KEY_PASSWORD")
+val hasReleaseSigning = !releaseStoreFile.isNullOrBlank() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.echoes.music"
@@ -21,12 +44,31 @@ android {
         }
     }
 
+    // Required by F-Droid and IzzyOnDroid: disables Google's encrypted DEPENDENCY_INFO_BLOCK
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     flavorDimensions += "distribution"
     productFlavors {
         create("foss") {
             dimension = "distribution"
             isDefault = true
-            versionNameSuffix = "-foss"
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"foss\"")
         }
         create("play") {
@@ -39,6 +81,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -46,6 +91,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
 

@@ -1,0 +1,6 @@
+Lançamento inicial do Echoes (v0.1.0):
+• Biblioteca local por Músicas, Álbuns, Artistas e Pastas (MP3, FLAC, M4A, WAV, OGG)
+• Reprodução contínua em segundo plano com AndroidX Media3
+• Mini Player, tela Tocando Agora com destaque dinâmico da capa e Fila de Reprodução
+• Modo Preto Puro AMOLED, paletas extras e ícones alternativos
+• 100% offline, sem anúncios e licenciado sob GNU GPLv3

@@ -11,9 +11,18 @@
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://www.android.com/)
 
-[Visão Geral](#-visão-geral) • [Recursos](#-recursos) • [Filosofia & Apoio](#-filosofia--apoio) • [Stack Técnica](#-stack-técnica) • [Como Compilar](#-como-compilar) • [Licença](#-licença)
+[Download](#-download) • [Visão Geral](#-visão-geral) • [Recursos](#-recursos) • [Filosofia & Apoio](#-filosofia--apoio) • [Stack Técnica](#-stack-técnica) • [Como Compilar](#-como-compilar) • [Licença](#-licença)
 
 </div>
+
+---
+
+## 📥 Download
+
+- **GitHub Releases (APK FOSS assinado, 100% livre de rastreadores e binários proprietários):**  
+  👉 [**Baixar versão mais recente (`Echoes-v0.1.0-foss.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
+- **Obtainium (Atualizações automáticas direto do GitHub):**  
+  Adicione a URL `https://github.com/axlandrade/echoes` no [Obtainium](https://github.com/ImranR98/Obtainium) ou abra pelo link direto: `obtainium://add/https://github.com/axlandrade/echoes`.
 
 ---
 

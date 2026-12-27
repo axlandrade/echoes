@@ -1,0 +1,10 @@
+O Echoes é um player de música local nativo para Android — minimalista, atmosférico, 100% open source (GNU GPLv3) e livre de anúncios ou rastreadores.
+
+Recursos principais:
+• Design Atmosférico (Dark Mode): Interface limpa em Jetpack Compose e Material 3 com cores dinâmicas extraídas da capa do álbum atual.
+• Reprodução em Segundo Plano com Media3: Controles completos na notificação, tela de bloqueio e comandos Bluetooth/AVRCP.
+• Organização Rápida: Navegue por Músicas, Álbuns, Artistas e Pastas com busca em tempo real e ordenação (A–Z e Mais recentes).
+• Formatos Locais: Reproduz MP3, FLAC, M4A, WAV e OGG diretamente via MediaStore.
+• Qualidade de Vida: Pausa automática ao desconectar fones de ouvido e gerenciamento inteligente de foco de áudio.
+• Extras Cosméticos: Modo Preto Puro (AMOLED #000000), paletas extras, estilo Editorial Minimalista e ícones alternativos.
+• Privacidade Total: Funciona 100% offline — o aplicativo não solicita nem possui a permissão INTERNET.

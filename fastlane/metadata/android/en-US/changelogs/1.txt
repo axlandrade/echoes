@@ -1,0 +1,6 @@
+Initial release of Echoes (v0.1.0):
+• Local library organized by Songs, Albums, Artists, and Folders (MP3, FLAC, M4A, WAV, OGG)
+• Background playback powered by AndroidX Media3
+• Persistent Mini Player, atmospheric Now Playing screen with dynamic cover accents, and Playback Queue
+• Pure Black AMOLED mode, extra accent palettes, and alternative app icons
+• 100% offline, zero ads, licensed under GNU GPLv3

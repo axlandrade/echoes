@@ -1,0 +1,10 @@
+Echoes is a native Android local music player — minimalist, atmospheric, 100% open source (GNU GPLv3), and completely free of ads or trackers.
+
+Key features:
+• Atmospheric Dark Design: Crafted with Jetpack Compose and Material 3, featuring subtle dynamic accents extracted from the current album cover art.
+• Robust Background Playback: Powered by AndroidX Media3 (ExoPlayer + MediaSessionService) with system notification, lock screen, and Bluetooth controls.
+• Practical Organization: Browse by Songs, Albums, Artists, and Folders with real-time instant search and sorting (A–Z and Recently added).
+• Local Audio Formats: Plays MP3, FLAC, M4A, WAV, and OGG directly via MediaStore.
+• Quality of Life: Automatic pause when headphones disconnect and full audio focus handling.
+• Cosmetic Customization: Pure Black AMOLED (#000000) mode, extra color palettes, alternate Now Playing layout, and switchable launcher icons.
+• Total Privacy: Works 100% offline — the app does not declare the INTERNET permission.
