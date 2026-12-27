@@ -2,6 +2,7 @@ package com.echoes.music.domain.repository
 
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
 import com.echoes.music.domain.model.ThemePreferences
@@ -15,4 +16,6 @@ interface PreferencesRepository {
     suspend fun setAppIconVariant(variant: AppIconVariant)
     suspend fun setSortOrder(sortOrder: SortOrder)
     suspend fun setSupporterUnlocked(unlocked: Boolean)
+    suspend fun setAppLanguage(language: AppLanguage)
+    suspend fun completeLanguageOnboarding(language: AppLanguage)
 }

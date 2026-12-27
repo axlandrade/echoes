@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,16 +32,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.echoes.music.AppContainer
-import com.echoes.music.domain.model.AccentPalette
-import com.echoes.music.domain.model.NowPlayingStyle
-import com.echoes.music.domain.model.ThemePreferences
 import com.echoes.music.ui.components.MiniPlayerBar
+import com.echoes.music.ui.i18n.AppLocaleManager
 import com.echoes.music.ui.library.LibraryScreen
 import com.echoes.music.ui.library.LibraryViewModel
 import com.echoes.music.ui.nowplaying.NowPlayingScreen
 import com.echoes.music.ui.nowplaying.QueueBottomSheet
+import com.echoes.music.ui.onboarding.LanguageOnboardingScreen
 import com.echoes.music.ui.permissions.AudioPermissionHelper
 import com.echoes.music.ui.permissions.AudioPermissionScreen
 import com.echoes.music.ui.settings.LauncherIconSwitcher
@@ -57,10 +56,15 @@ fun EchoesApp(appContainer: AppContainer) {
     val context = LocalContext.current
     val activity = context as? Activity
 
-    val themePrefs by appContainer.preferencesRepository.themePreferences
-        .collectAsState(initial = ThemePreferences())
-    val isSupporter by appContainer.supporterManager.isSupporter.collectAsState()
-    val playbackState by appContainer.playerController.playbackState.collectAsState()
+    val mainViewModel: MainViewModel = viewModel(
+        factory = MainViewModel.factory(
+            preferencesRepository = appContainer.preferencesRepository,
+            supporterManager = appContainer.supporterManager,
+            onApplyAppLanguage = AppLocaleManager::applyLanguage
+        )
+    )
+    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val playbackState by appContainer.playerController.playbackState.collectAsStateWithLifecycle()
 
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = LibraryViewModel.factory(
@@ -68,7 +72,7 @@ fun EchoesApp(appContainer: AppContainer) {
             preferencesRepository = appContainer.preferencesRepository
         )
     )
-    val libraryUiState by libraryViewModel.uiState.collectAsState()
+    val libraryUiState by libraryViewModel.uiState.collectAsStateWithLifecycle()
 
     val settingsViewModel: SettingsViewModel = viewModel(
         factory = SettingsViewModel.factory(
@@ -76,10 +80,11 @@ fun EchoesApp(appContainer: AppContainer) {
             supporterManager = appContainer.supporterManager,
             onApplyLauncherIcon = { variant ->
                 LauncherIconSwitcher.applyIconVariant(context, variant)
-            }
+            },
+            onApplyAppLanguage = AppLocaleManager::applyLanguage
         )
     )
-    val settingsUiState by settingsViewModel.uiState.collectAsState()
+    val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
     var hasAudioPermission by remember {
         mutableStateOf(AudioPermissionHelper.hasAudioPermission(context))
@@ -94,19 +99,6 @@ fun EchoesApp(appContainer: AppContainer) {
     val dynamicAlbumAccent = rememberDynamicAlbumAccent(
         albumArtUri = playbackState.currentTrack?.albumArtUri
     )
-
-    // Enforce cosmetic unlock gating cleanly via SupporterManager.isSupporter
-    val activePureBlack = isSupporter && themePrefs.pureBlackAmoled
-    val activePalette = if (isSupporter || !themePrefs.accentPalette.requiresSupporter) {
-        themePrefs.accentPalette
-    } else {
-        AccentPalette.DYNAMIC_ALBUM
-    }
-    val activeNowPlayingStyle = if (isSupporter || !themePrefs.nowPlayingStyle.requiresSupporter) {
-        themePrefs.nowPlayingStyle
-    } else {
-        NowPlayingStyle.ATMOSPHERIC_CLASSIC
-    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -132,8 +124,10 @@ fun EchoesApp(appContainer: AppContainer) {
         appContainer.playerController.connect()
     }
 
-    LaunchedEffect(hasAudioPermission) {
-        if (hasAudioPermission) {
+    val onboardingCompleted = mainUiState.themePreferences.hasSelectedLanguage
+
+    LaunchedEffect(hasAudioPermission, onboardingCompleted) {
+        if (onboardingCompleted && hasAudioPermission) {
             appContainer.audioLibraryRepository.refreshLibrary()
         }
     }
@@ -146,10 +140,46 @@ fun EchoesApp(appContainer: AppContainer) {
     }
 
     EchoesTheme(
-        pureBlackAmoled = activePureBlack,
-        accentPalette = activePalette,
+        pureBlackAmoled = mainUiState.effectivePureBlackAmoled,
+        accentPalette = mainUiState.effectiveAccentPalette,
         dynamicAlbumAccent = dynamicAlbumAccent
     ) {
+        if (!mainUiState.isPreferencesLoaded) {
+            // Brief splash surface while DataStore loads initial snapshot (prevents onboarding flash)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            )
+            return@EchoesTheme
+        }
+
+        if (!onboardingCompleted) {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background
+            ) { onboardingPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
+                                    MaterialTheme.colorScheme.background
+                                )
+                            )
+                        )
+                        .padding(onboardingPadding)
+                ) {
+                    LanguageOnboardingScreen(
+                        initialLanguage = remember { AppLocaleManager.resolveCurrentLanguage() },
+                        onConfirmLanguage = mainViewModel::completeLanguageOnboarding
+                    )
+                }
+            }
+            return@EchoesTheme
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background
@@ -270,6 +300,7 @@ fun EchoesApp(appContainer: AppContainer) {
                     },
                     onRestorePurchases = settingsViewModel::restorePurchases,
                     onDismissMessage = settingsViewModel::dismissStatusMessage,
+                    onSelectLanguage = settingsViewModel::selectAppLanguage,
                     onSelectAmoled = settingsViewModel::selectPureBlackAmoled,
                     onSelectPalette = settingsViewModel::selectAccentPalette,
                     onSelectNowPlayingStyle = settingsViewModel::selectNowPlayingStyle,
@@ -277,7 +308,7 @@ fun EchoesApp(appContainer: AppContainer) {
                 )
             }
 
-            // Full-screen Now Playing overlay expanding smoothly from the bottom
+            // Full-screen Now Playing overlay reacting dynamically to effectiveNowPlayingStyle
             val currentTrack = playbackState.currentTrack
             AnimatedVisibility(
                 visible = isNowPlayingExpanded && currentTrack != null,
@@ -297,7 +328,7 @@ fun EchoesApp(appContainer: AppContainer) {
                         NowPlayingScreen(
                             playbackState = playbackState,
                             track = currentTrack,
-                            layoutStyle = activeNowPlayingStyle,
+                            layoutStyle = mainUiState.effectiveNowPlayingStyle,
                             onCollapse = { isNowPlayingExpanded = false },
                             onOpenQueue = { isQueueSheetOpen = true },
                             onTogglePlayPause = appContainer.playerController::togglePlayPause,

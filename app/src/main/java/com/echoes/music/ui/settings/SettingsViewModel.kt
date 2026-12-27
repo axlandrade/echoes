@@ -8,6 +8,7 @@ import com.echoes.music.billing.SupporterManager
 import com.echoes.music.billing.SupporterState
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.ThemePreferences
 import com.echoes.music.domain.repository.PreferencesRepository
@@ -26,7 +27,8 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val preferencesRepository: PreferencesRepository,
     private val supporterManager: SupporterManager,
-    private val onApplyLauncherIcon: (AppIconVariant) -> Unit = {}
+    private val onApplyLauncherIcon: (AppIconVariant) -> Unit = {},
+    private val onApplyAppLanguage: (AppLanguage) -> Unit = {}
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -41,12 +43,19 @@ class SettingsViewModel(
         )
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000L),
+        started = SharingStarted.Eagerly,
         initialValue = SettingsUiState(
             isSupporter = supporterManager.isSupporter.value,
             supporterState = supporterManager.state.value
         )
     )
+
+    fun selectAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            preferencesRepository.setAppLanguage(language)
+            onApplyAppLanguage(language)
+        }
+    }
 
     fun selectPureBlackAmoled(enabled: Boolean) {
         if (supporterManager.isSupporter.value || !enabled) {
@@ -101,14 +110,16 @@ class SettingsViewModel(
         fun factory(
             preferencesRepository: PreferencesRepository,
             supporterManager: SupporterManager,
-            onApplyLauncherIcon: (AppIconVariant) -> Unit
+            onApplyLauncherIcon: (AppIconVariant) -> Unit,
+            onApplyAppLanguage: (AppLanguage) -> Unit = {}
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return SettingsViewModel(
                     preferencesRepository = preferencesRepository,
                     supporterManager = supporterManager,
-                    onApplyLauncherIcon = onApplyLauncherIcon
+                    onApplyLauncherIcon = onApplyLauncherIcon,
+                    onApplyAppLanguage = onApplyAppLanguage
                 ) as T
             }
         }

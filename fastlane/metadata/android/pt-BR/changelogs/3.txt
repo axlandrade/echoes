@@ -1,0 +1,4 @@
+Novidades da v0.1.2:
+• Dois layouts distintos e reativos na tela Tocando Agora (Clássico Atmosférico e Editorial Minimalista)
+• Escolha de idioma no primeiro acesso (Português e English) e seletor nas Configurações
+• Conformidade com o scanner do F-Droid (SHA-256 oficial no Gradle Wrapper e flag -PfossOnly=true)

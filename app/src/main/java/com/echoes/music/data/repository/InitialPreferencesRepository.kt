@@ -2,6 +2,7 @@ package com.echoes.music.data.repository
 
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
 import com.echoes.music.domain.model.ThemePreferences
@@ -41,5 +42,18 @@ class InitialPreferencesRepository(
 
     override suspend fun setSupporterUnlocked(unlocked: Boolean) {
         state.update { it.copy(supporterUnlocked = unlocked) }
+    }
+
+    override suspend fun setAppLanguage(language: AppLanguage) {
+        state.update { it.copy(appLanguage = language) }
+    }
+
+    override suspend fun completeLanguageOnboarding(language: AppLanguage) {
+        state.update {
+            it.copy(
+                appLanguage = language,
+                hasSelectedLanguage = true
+            )
+        }
     }
 }

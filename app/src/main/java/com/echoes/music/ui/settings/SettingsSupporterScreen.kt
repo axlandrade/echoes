@@ -60,7 +60,9 @@ import com.echoes.music.R
 import com.echoes.music.billing.SupporterBillingConfig
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
+import com.echoes.music.ui.i18n.AppLocaleManager
 import com.echoes.music.ui.theme.AmberGlow
 import com.echoes.music.ui.theme.AuroraTeal
 import com.echoes.music.ui.theme.EchoViolet
@@ -76,6 +78,7 @@ fun SettingsSupporterScreen(
     onSupportClick: () -> Unit,
     onRestorePurchases: () -> Unit,
     onDismissMessage: () -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectAmoled: (Boolean) -> Unit,
     onSelectPalette: (AccentPalette) -> Unit,
     onSelectNowPlayingStyle: (NowPlayingStyle) -> Unit,
@@ -180,6 +183,39 @@ fun SettingsSupporterScreen(
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
+
+                            // App Language Selector (always free)
+                            val activeLanguage = if (prefs.hasSelectedLanguage) {
+                                prefs.appLanguage
+                            } else {
+                                AppLocaleManager.resolveCurrentLanguage()
+                            }
+                            Text(
+                                text = stringResource(R.string.language_section_label),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                StyleOptionChip(
+                                    label = stringResource(R.string.language_pt_br),
+                                    selected = activeLanguage == AppLanguage.PORTUGUESE_BR,
+                                    locked = false,
+                                    onClick = { onSelectLanguage(AppLanguage.PORTUGUESE_BR) }
+                                )
+                                StyleOptionChip(
+                                    label = stringResource(R.string.language_en),
+                                    selected = activeLanguage == AppLanguage.ENGLISH,
+                                    locked = false,
+                                    onClick = { onSelectLanguage(AppLanguage.ENGLISH) }
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(18.dp))
 
                             // Pure Black AMOLED Toggle
                             Row(

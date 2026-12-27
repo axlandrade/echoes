@@ -31,11 +31,31 @@ enum class AppIconVariant(
     )
 }
 
+enum class AppLanguage(val languageTag: String) {
+    ENGLISH(languageTag = "en"),
+    PORTUGUESE_BR(languageTag = "pt-BR");
+
+    companion object {
+        fun fromTag(tag: String?): AppLanguage? {
+            if (tag.isNullOrBlank()) return null
+            return if (tag.lowercase().startsWith("pt")) {
+                PORTUGUESE_BR
+            } else if (tag.lowercase().startsWith("en")) {
+                ENGLISH
+            } else {
+                null
+            }
+        }
+    }
+}
+
 data class ThemePreferences(
     val pureBlackAmoled: Boolean = false,
     val accentPalette: AccentPalette = AccentPalette.DYNAMIC_ALBUM,
     val nowPlayingStyle: NowPlayingStyle = NowPlayingStyle.ATMOSPHERIC_CLASSIC,
     val appIconVariant: AppIconVariant = AppIconVariant.DEFAULT_GRAPHITE,
     val sortOrder: SortOrder = SortOrder.TITLE_ASC,
-    val supporterUnlocked: Boolean = false
+    val supporterUnlocked: Boolean = false,
+    val hasSelectedLanguage: Boolean = false,
+    val appLanguage: AppLanguage = AppLanguage.ENGLISH
 )

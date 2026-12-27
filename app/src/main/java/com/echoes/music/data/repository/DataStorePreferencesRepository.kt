@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
 import com.echoes.music.domain.model.ThemePreferences
@@ -66,7 +67,12 @@ class DataStorePreferencesRepository(
                     raw = prefs[KEY_SORT_ORDER],
                     default = SortOrder.TITLE_ASC
                 ),
-                supporterUnlocked = prefs[KEY_SUPPORTER_UNLOCKED] ?: defaultSupporterUnlocked
+                supporterUnlocked = prefs[KEY_SUPPORTER_UNLOCKED] ?: defaultSupporterUnlocked,
+                hasSelectedLanguage = prefs[KEY_HAS_SELECTED_LANGUAGE] ?: false,
+                appLanguage = parseEnumOrDefault(
+                    raw = prefs[KEY_APP_LANGUAGE],
+                    default = AppLanguage.ENGLISH
+                )
             )
         }
 
@@ -94,6 +100,20 @@ class DataStorePreferencesRepository(
         dataStore.edit { it[KEY_SUPPORTER_UNLOCKED] = unlocked }
     }
 
+    override suspend fun setAppLanguage(language: AppLanguage) {
+        dataStore.edit {
+            it[KEY_APP_LANGUAGE] = language.name
+            it[KEY_HAS_SELECTED_LANGUAGE] = true
+        }
+    }
+
+    override suspend fun completeLanguageOnboarding(language: AppLanguage) {
+        dataStore.edit {
+            it[KEY_APP_LANGUAGE] = language.name
+            it[KEY_HAS_SELECTED_LANGUAGE] = true
+        }
+    }
+
     companion object {
         private val KEY_PURE_BLACK_AMOLED = booleanPreferencesKey("pure_black_amoled")
         private val KEY_ACCENT_PALETTE = stringPreferencesKey("accent_palette")
@@ -101,6 +121,8 @@ class DataStorePreferencesRepository(
         private val KEY_APP_ICON_VARIANT = stringPreferencesKey("app_icon_variant")
         private val KEY_SORT_ORDER = stringPreferencesKey("sort_order")
         private val KEY_SUPPORTER_UNLOCKED = booleanPreferencesKey("supporter_unlocked")
+        private val KEY_HAS_SELECTED_LANGUAGE = booleanPreferencesKey("has_selected_language")
+        private val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
 
         internal inline fun <reified T : Enum<T>> parseEnumOrDefault(
             raw: String?,

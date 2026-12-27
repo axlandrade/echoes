@@ -55,6 +55,9 @@
 
     <!-- Settings Common -->
     <string name="settings_title">Configurações</string>
+    <string name="language_section_label">Idioma</string>
+    <string name="language_pt_br">Português (Brasil)</string>
+    <string name="language_en">English</string>
     <string name="cosmetics_section_title">Aparência &amp; Extras Cosméticos</string>
     <string name="cosmetic_amoled_label">Preto Puro (AMOLED)</string>
     <string name="cosmetic_amoled_desc">Fundo #000000 absoluto para telas OLED.</string>

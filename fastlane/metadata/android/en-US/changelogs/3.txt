@@ -1,0 +1,4 @@
+### ✨ What's New in v0.1.2
+- **Distinct Now Playing Layouts:** Fixed reactive layout switching and introduced a redesigned *Minimal Editorial* layout alongside *Atmospheric Classic*
+- **First-Launch Language Onboarding & In-App Switcher:** Choose between *Português (Brasil)* and *English* on first launch or anytime in Settings (Android 8.0–15 compatible via AndroidX AppCompat)
+- **F-Droid Scanner Compliance:** Added official `distributionSha256Sum` validation to Gradle Wrapper and `-PfossOnly=true` strict FOSS build flag

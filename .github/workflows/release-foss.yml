@@ -37,7 +37,7 @@ jobs:
           echo "ECHOES_KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> "$GITHUB_ENV"
 
       - name: Build FOSS Release APK
-        run: ./gradlew assembleFossRelease --stacktrace
+        run: ./gradlew assembleFossRelease -PfossOnly=true --stacktrace
 
       - name: Package APK, Checksum, and Release Notes
         run: |

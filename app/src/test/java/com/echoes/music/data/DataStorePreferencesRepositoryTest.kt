@@ -4,13 +4,14 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.echoes.music.data.repository.DataStorePreferencesRepository
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
+import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +24,7 @@ class DataStorePreferencesRepositoryTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun `persists and reads back all theme, sort, icon and supporter preferences`() = runTest {
+    fun `persists and reads back all theme, language onboarding, sort, icon and supporter preferences`() = runTest {
         val dataStore = PreferenceDataStoreFactory.create(
             scope = backgroundScope,
             produceFile = { tempFolder.newFile("echoes_test.preferences_pb") }
@@ -33,6 +34,10 @@ class DataStorePreferencesRepositoryTest {
             defaultSupporterUnlocked = false
         )
 
+        // Default first-launch onboarding flag is false
+        assertFalse(repository.themePreferences.first().hasSelectedLanguage)
+
+        repository.completeLanguageOnboarding(AppLanguage.PORTUGUESE_BR)
         repository.setPureBlackAmoled(true)
         repository.setAccentPalette(AccentPalette.ROSE_NEBULA)
         repository.setNowPlayingStyle(NowPlayingStyle.MINIMAL_EDGE)
@@ -41,6 +46,8 @@ class DataStorePreferencesRepositoryTest {
         repository.setSupporterUnlocked(true)
 
         val saved = repository.themePreferences.first()
+        assertTrue(saved.hasSelectedLanguage)
+        assertEquals(AppLanguage.PORTUGUESE_BR, saved.appLanguage)
         assertTrue(saved.pureBlackAmoled)
         assertEquals(AccentPalette.ROSE_NEBULA, saved.accentPalette)
         assertEquals(NowPlayingStyle.MINIMAL_EDGE, saved.nowPlayingStyle)

@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val isFossOnly = project.hasProperty("fossOnly") &&
+    project.property("fossOnly")?.toString()?.lowercase() != "false"
+
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) {
@@ -35,8 +38,8 @@ android {
         applicationId = "com.echoes.music"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -71,9 +74,11 @@ android {
             isDefault = true
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"foss\"")
         }
-        create("play") {
-            dimension = "distribution"
-            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"play\"")
+        if (!isFossOnly) {
+            create("play") {
+                dimension = "distribution"
+                buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"play\"")
+            }
         }
     }
 
@@ -118,6 +123,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -143,8 +149,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.guava)
 
-    // Google Play Billing isolated strictly to the 'play' flavor
-    add("playImplementation", libs.play.billing.ktx)
+    // Google Play Billing isolated strictly to the 'play' flavor and skipped altogether when -PfossOnly is active
+    if (!isFossOnly) {
+        add("playImplementation", libs.play.billing.ktx)
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
