@@ -4,7 +4,7 @@
 
 # Echoes
 
-**A native Android local music player — minimalist, atmospheric, 100% open source, and ad-free.**
+**A native Android local music player â€” minimalist, atmospheric, 100% open source, and ad-free.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
@@ -12,23 +12,23 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://www.android.com/)
 [![Obtainium](https://img.shields.io/badge/Obtainium-Install%20FOSS-6750A4?logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/axlandrade/echoes)
 
-[Website](https://axlandrade.github.io/echoes/) • [Download](#-download) • [Overview](#-overview) • [Features](#-features) • [Philosophy & Support](#-philosophy--support) • [Tech Stack](#-tech-stack) • [Building](#-building-from-source) • [License](#-license)
+[Website](https://echoes-player.github.io/) â€¢ [Download](#-download) â€¢ [Overview](#-overview) â€¢ [Features](#-features) â€¢ [Philosophy & Support](#-philosophy--support) â€¢ [Tech Stack](#-tech-stack) â€¢ [Building](#-building-from-source) â€¢ [License](#-license)
 
 </div>
 
 ---
 
-## 📥 Download
+## ðŸ“¥ Download
 
-- **GitHub Releases (Signed FOSS APK — zero trackers, zero proprietary libraries):**  
-  👉 [**Download the latest release (`echoes-foss-vX.Y.Z.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
+- **GitHub Releases (Signed FOSS APK â€” zero trackers, zero proprietary libraries):**  
+  ðŸ‘‰ [**Download the latest release (`echoes-foss-vX.Y.Z.apk`)**](https://github.com/axlandrade/echoes/releases/latest)
 - **Obtainium (Automatic updates directly from GitHub Releases):**  
   Add `https://github.com/axlandrade/echoes` in [Obtainium](https://github.com/ImranR98/Obtainium) or open the direct deep-link: `obtainium://add/https://github.com/axlandrade/echoes`.
 - **FOSS Distribution Guide (F-Droid, IzzyOnDroid, Obtainium, and Aurora Store):** see [docs/FOSS_DISTRIBUTION.md](docs/FOSS_DISTRIBUTION.md).
 
 ---
 
-## ✨ Overview
+## âœ¨ Overview
 
 **Echoes** was created with a single goal: to deliver a clean, fluid, distraction-free offline listening experience focused entirely on your music library. No subscriptions, no ads, no trackers, and no essential playback features locked behind paywalls.
 
@@ -42,19 +42,19 @@
 
 ---
 
-## 🎧 Features
+## ðŸŽ§ Features
 
 - **Atmospheric Dark Design:** Crafted in Material 3 with deep graphite surfaces and subtle dynamic accents extracted from the current album cover art via `Palette`.
 - **Robust Background Playback:** Powered by **AndroidX Media3** (`ExoPlayer` + `MediaSessionService`) with system media notification, lock-screen transport controls, and full Bluetooth/AVRCP support.
-- **Practical Library Organization:** Browse by **Songs**, **Albums**, **Artists**, and **Folders**, with real-time instant search and quick sorting (`A–Z` and `Most recent`).
+- **Practical Library Organization:** Browse by **Songs**, **Albums**, **Artists**, and **Folders**, with real-time instant search and quick sorting (`Aâ€“Z` and `Most recent`).
 - **Local Audio Format Support:** Plays MP3, FLAC, M4A, WAV, and OGG directly via Android's `MediaStore`.
 - **Quality of Life:** Automatic pause when headphones disconnect (`ACTION_AUDIO_BECOMING_NOISY`) and smart audio focus management during calls or notifications.
-- **Verifiable Privacy:** Operates **100% offline** — the app does not declare the `android.permission.INTERNET` permission, with zero data collection or telemetry.
+- **Verifiable Privacy:** Operates **100% offline** â€” the app does not declare the `android.permission.INTERNET` permission, with zero data collection or telemetry.
 - **Bilingual UI:** Full English (`en`) and Portuguese (`pt`) localization out of the box.
 
 ---
 
-## 💜 Philosophy & Support
+## ðŸ’œ Philosophy & Support
 
 Echoes is **free, open source, and ad-free**. Every audio and library organization feature is free for everyone, forever.
 
@@ -66,11 +66,11 @@ The project ships with two isolated Gradle product flavors (`foss` and `play`):
   - *Minimal Editorial* layout for the *Now Playing* screen
   - Alternative app launcher icons
 
-> Can't or don't want to contribute financially? No problem at all — starring ⭐ this repository, reporting bugs, or sharing Echoes with friends already helps tremendously!
+> Can't or don't want to contribute financially? No problem at all â€” starring â­ this repository, reporting bugs, or sharing Echoes with friends already helps tremendously!
 
 ---
 
-## 🛠️ Tech Stack
+## ðŸ› ï¸ Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
@@ -84,7 +84,7 @@ The project ships with two isolated Gradle product flavors (`foss` and `play`):
 
 ---
 
-## 🚀 Building from Source
+## ðŸš€ Building from Source
 
 ### Via Docker (Recommended & Reproducible)
 
@@ -113,7 +113,7 @@ docker compose run --rm android ./gradlew test lintFossDebug lintPlayDebug
 
 ---
 
-## 🤝 Contributing
+## ðŸ¤ Contributing
 
 Contributions are very welcome! If you found a bug or have an idea for an improvement:
 
@@ -125,7 +125,7 @@ Contributions are very welcome! If you found a bug or have an idea for an improv
 
 ---
 
-## 📄 License & Privacy
+## ðŸ“„ License & Privacy
 
 This project is distributed under the **GNU General Public License v3.0 (GPLv3)**.  
 You are free to study, modify, and redistribute the code, provided any derivative work retains the same open-source license.
