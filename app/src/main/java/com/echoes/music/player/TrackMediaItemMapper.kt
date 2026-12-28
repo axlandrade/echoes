@@ -22,6 +22,8 @@ object TrackMediaItemMapper {
     private const val EXTRA_FOLDER_NAME = "echoes.extra.FOLDER_NAME"
     private const val EXTRA_FOLDER_PATH = "echoes.extra.FOLDER_PATH"
     private const val EXTRA_DATE_ADDED = "echoes.extra.DATE_ADDED"
+    private const val EXTRA_TRACK_NUMBER = "echoes.extra.TRACK_NUMBER"
+    private const val EXTRA_DISC_NUMBER = "echoes.extra.DISC_NUMBER"
 
     fun toMediaItem(track: Track): MediaItem {
         val contentUri = Uri.parse(track.contentUri)
@@ -37,6 +39,8 @@ object TrackMediaItemMapper {
             putString(EXTRA_FOLDER_NAME, track.folderName)
             putString(EXTRA_FOLDER_PATH, track.folderPath)
             putLong(EXTRA_DATE_ADDED, track.dateAddedEpochSeconds)
+            putInt(EXTRA_TRACK_NUMBER, track.trackNumber)
+            putInt(EXTRA_DISC_NUMBER, track.discNumber)
         }
 
         val metadata = MediaMetadata.Builder()
@@ -90,7 +94,9 @@ object TrackMediaItemMapper {
             albumArtUri = albumArtUriString,
             folderName = extras?.getString(EXTRA_FOLDER_NAME).orEmpty().ifBlank { "Music" },
             folderPath = extras?.getString(EXTRA_FOLDER_PATH).orEmpty().ifBlank { "Music" },
-            dateAddedEpochSeconds = extras?.getLong(EXTRA_DATE_ADDED) ?: 0L
+            dateAddedEpochSeconds = extras?.getLong(EXTRA_DATE_ADDED) ?: 0L,
+            trackNumber = extras?.getInt(EXTRA_TRACK_NUMBER) ?: 0,
+            discNumber = extras?.getInt(EXTRA_DISC_NUMBER) ?: 0
         )
     }
 }

@@ -107,10 +107,15 @@ class MediaStoreAudioRepository(
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.MIME_TYPE,
-            MediaStore.Audio.Media.DATA
+            MediaStore.Audio.Media.DATA,
+            MediaStore.Audio.Media.TRACK
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             projectionList.add(MediaStore.Audio.Media.RELATIVE_PATH)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            projectionList.add(MediaStore.Audio.Media.DISC_NUMBER)
+            projectionList.add(MediaStore.Audio.Media.CD_TRACK_NUMBER)
         }
 
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} > 0"
@@ -142,6 +147,17 @@ class MediaStoreAudioRepository(
             } else {
                 -1
             }
+            val trackCol = cursor.getColumnIndex(MediaStore.Audio.Media.TRACK)
+            val discNumberCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.DISC_NUMBER)
+            } else {
+                -1
+            }
+            val cdTrackNumberCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.CD_TRACK_NUMBER)
+            } else {
+                -1
+            }
 
             while (cursor.moveToNext()) {
                 val displayName = cursor.getString(displayNameCol)
@@ -170,6 +186,11 @@ class MediaStoreAudioRepository(
                 val durationMs = cursor.getLong(durationCol)
                 val dateAdded = cursor.getLong(dateAddedCol)
                 val relativePath = if (relativePathCol >= 0) cursor.getString(relativePathCol) else null
+                val (discNumber, trackNumber) = LibraryOrganizer.decodeTrackPosition(
+                    rawTrack = if (trackCol >= 0 && !cursor.isNull(trackCol)) cursor.getInt(trackCol) else null,
+                    discNumberTag = if (discNumberCol >= 0) cursor.getString(discNumberCol) else null,
+                    cdTrackNumberTag = if (cdTrackNumberCol >= 0) cursor.getString(cdTrackNumberCol) else null
+                )
 
                 val (folderName, folderPath) = LibraryOrganizer.extractFolderInfo(
                     relativePath = relativePath,
@@ -196,7 +217,9 @@ class MediaStoreAudioRepository(
                         albumArtUri = albumArtUri,
                         folderName = folderName,
                         folderPath = folderPath,
-                        dateAddedEpochSeconds = dateAdded
+                        dateAddedEpochSeconds = dateAdded,
+                        trackNumber = trackNumber,
+                        discNumber = discNumber
                     )
                 )
             }

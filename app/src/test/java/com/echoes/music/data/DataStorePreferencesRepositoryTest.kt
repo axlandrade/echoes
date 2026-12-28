@@ -7,6 +7,7 @@ import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
+import com.echoes.music.domain.model.ThemeMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -42,7 +43,12 @@ class DataStorePreferencesRepositoryTest {
         repository.setAccentPalette(AccentPalette.ROSE_NEBULA)
         repository.setNowPlayingStyle(NowPlayingStyle.MINIMAL_EDGE)
         repository.setAppIconVariant(AppIconVariant.AMOLED_AMBER)
-        repository.setSortOrder(SortOrder.DATE_ADDED_DESC)
+        repository.setSortOrder(SortOrder.ALBUM_ORDER)
+        repository.setThemeMode(ThemeMode.LIGHT)
+        repository.setFolderExcluded("WhatsApp/Media/WhatsApp Audio", excluded = true)
+        repository.setMinDurationFilterEnabled(true)
+        repository.setMinDurationSeconds(60)
+        repository.completeLibrarySetup(useDefaults = false)
         repository.setSupporterUnlocked(true)
 
         val saved = repository.themePreferences.first()
@@ -52,7 +58,12 @@ class DataStorePreferencesRepositoryTest {
         assertEquals(AccentPalette.ROSE_NEBULA, saved.accentPalette)
         assertEquals(NowPlayingStyle.MINIMAL_EDGE, saved.nowPlayingStyle)
         assertEquals(AppIconVariant.AMOLED_AMBER, saved.appIconVariant)
-        assertEquals(SortOrder.DATE_ADDED_DESC, saved.sortOrder)
+        assertEquals(SortOrder.ALBUM_ORDER, saved.sortOrder)
+        assertEquals(ThemeMode.LIGHT, saved.themeMode)
+        assertEquals(setOf("WhatsApp/Media/WhatsApp Audio"), saved.excludedFolders)
+        assertTrue(saved.minDurationFilterEnabled)
+        assertEquals(60, saved.minDurationSeconds)
+        assertTrue(saved.hasCompletedLibrarySetup)
         assertTrue(saved.supporterUnlocked)
     }
 

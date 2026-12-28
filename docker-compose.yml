@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: echoes-android-builder:jdk17-sdk35
+    image: echoes-android-builder:jdk17-sdk36
     working_dir: /workspace
     volumes:
       - .:/workspace

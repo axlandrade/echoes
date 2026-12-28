@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -47,6 +48,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -58,6 +61,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,7 +93,7 @@ fun LibraryScreen(
     onToggleSearch: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onClearSearch: () -> Unit,
-    onToggleSortOrder: () -> Unit,
+    onSelectSortOrder: (SortOrder) -> Unit,
     onRefreshLibrary: () -> Unit,
     onPlayTracks: (tracks: List<Track>, startIndex: Int, shuffle: Boolean) -> Unit,
     onOpenAlbum: (Album) -> Unit,
@@ -113,7 +120,7 @@ fun LibraryScreen(
             sortOrder = uiState.sortOrder,
             onBack = onCloseCollection,
             onToggleSearch = onToggleSearch,
-            onToggleSortOrder = onToggleSortOrder,
+            onSelectSortOrder = onSelectSortOrder,
             onRefresh = onRefreshLibrary,
             onOpenSettings = onOpenSettings
         )
@@ -223,6 +230,13 @@ fun LibraryScreen(
 }
 
 @Composable
+private fun sortOrderLabel(sortOrder: SortOrder): String = when (sortOrder) {
+    SortOrder.TITLE_ASC -> stringResource(R.string.sort_az)
+    SortOrder.DATE_ADDED_DESC -> stringResource(R.string.sort_recent)
+    SortOrder.ALBUM_ORDER -> stringResource(R.string.sort_album_order)
+}
+
+@Composable
 private fun LibraryTopBar(
     selectedCollection: SelectedCollection?,
     allTracksCount: Int,
@@ -231,7 +245,7 @@ private fun LibraryTopBar(
     sortOrder: SortOrder,
     onBack: () -> Unit,
     onToggleSearch: () -> Unit,
-    onToggleSortOrder: () -> Unit,
+    onSelectSortOrder: (SortOrder) -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: (() -> Unit)?
 ) {
@@ -292,32 +306,68 @@ private fun LibraryTopBar(
             }
         }
 
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .clickable(onClick = onToggleSortOrder)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+        var isSortMenuOpen by remember { mutableStateOf(false) }
+        Box {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable { isSortMenuOpen = true }
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Sort,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = when (sortOrder) {
-                        SortOrder.TITLE_ASC -> stringResource(R.string.sort_az)
-                        SortOrder.DATE_ADDED_DESC -> stringResource(R.string.sort_recent)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Sort,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = sortOrderLabel(sortOrder),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = isSortMenuOpen,
+                onDismissRequest = { isSortMenuOpen = false }
+            ) {
+                SortOrder.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = sortOrderLabel(option),
+                                color = if (option == sortOrder) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                            )
+                        },
+                        trailingIcon = if (option == sortOrder) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            isSortMenuOpen = false
+                            onSelectSortOrder(option)
+                        }
+                    )
+                }
             }
         }
 

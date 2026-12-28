@@ -1,0 +1,4 @@
+• Filtro de biblioteca no Setup Inicial e em Configurações > Biblioteca: escolha quais pastas exibir e ignore áudios curtos (15s / 30s / 60s) como notas de voz e toques.
+• Ordenação pela Ordem do álbum (disco e faixa) por padrão nos detalhes do álbum e no menu de Músicas.
+• Suporte completo ao Modo Claro e Seguir o sistema, além do Modo Escuro e Preto Puro AMOLED.
+• Atualizado para Android 16 (API 36).

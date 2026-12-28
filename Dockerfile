@@ -8,7 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 ENV PATH="${PATH}:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:/opt/gradle/bin"
 
 ARG CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
-ARG GRADLE_VERSION="8.11.1"
+ARG GRADLE_VERSION="8.13"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         bash \
@@ -24,7 +24,7 @@ RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSIO
     && ln -s "/opt/gradle-${GRADLE_VERSION}" /opt/gradle \
     && rm /tmp/gradle.zip
 
-# Install Android Command-Line Tools & SDK packages
+# Install Android Command-Line Tools, SDK 36, Build-Tools 36, and NDK 27 (for AAB native debug symbols)
 RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" "${GRADLE_USER_HOME}" \
     && curl -fsSL "${CMDLINE_TOOLS_URL}" -o /tmp/cmdline-tools.zip \
     && unzip -q /tmp/cmdline-tools.zip -d "${ANDROID_HOME}/cmdline-tools" \
@@ -34,8 +34,10 @@ RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" "${GRADLE_USER_HOME}" \
     && sdkmanager --install \
         "platform-tools" \
         "platforms;android-35" \
-        "build-tools;34.0.0" \
-        "build-tools;35.0.0"
+        "platforms;android-36" \
+        "build-tools;35.0.0" \
+        "build-tools;36.0.0" \
+        "ndk;27.3.13750724"
 
 WORKDIR /workspace
 

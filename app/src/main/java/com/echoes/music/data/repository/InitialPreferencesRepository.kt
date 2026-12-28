@@ -3,8 +3,10 @@ package com.echoes.music.data.repository
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.AppLanguage
+import com.echoes.music.domain.model.LibraryFilterDefaults
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
+import com.echoes.music.domain.model.ThemeMode
 import com.echoes.music.domain.model.ThemePreferences
 import com.echoes.music.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +56,45 @@ class InitialPreferencesRepository(
                 appLanguage = language,
                 hasSelectedLanguage = true
             )
+        }
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        state.update { it.copy(themeMode = mode) }
+    }
+
+    override suspend fun setFolderExcluded(folderPath: String, excluded: Boolean) {
+        state.update {
+            it.copy(
+                excludedFolders = if (excluded) {
+                    it.excludedFolders + folderPath
+                } else {
+                    it.excludedFolders - folderPath
+                }
+            )
+        }
+    }
+
+    override suspend fun setMinDurationFilterEnabled(enabled: Boolean) {
+        state.update { it.copy(minDurationFilterEnabled = enabled) }
+    }
+
+    override suspend fun setMinDurationSeconds(seconds: Int) {
+        state.update { it.copy(minDurationSeconds = seconds.coerceAtLeast(0)) }
+    }
+
+    override suspend fun completeLibrarySetup(useDefaults: Boolean) {
+        state.update {
+            if (useDefaults) {
+                it.copy(
+                    excludedFolders = emptySet(),
+                    minDurationFilterEnabled = LibraryFilterDefaults.MIN_DURATION_ENABLED,
+                    minDurationSeconds = LibraryFilterDefaults.MIN_DURATION_SECONDS,
+                    hasCompletedLibrarySetup = true
+                )
+            } else {
+                it.copy(hasCompletedLibrarySetup = true)
+            }
         }
     }
 }

@@ -127,4 +127,33 @@ class LibraryViewModelTest {
         assertNull(viewModel.uiState.value.selectedCollection)
         assertEquals(LibraryTab.ARTISTS, viewModel.uiState.value.selectedTab)
     }
+
+    @Test
+    fun `folder exclusion, minimum duration filter and album track order update reactively`() = runTest {
+        val mixedTracks = listOf(
+            tracks[0].copy(id = 1L, title = "Track Two", discNumber = 1, trackNumber = 2),
+            tracks[0].copy(id = 2L, title = "Track One", discNumber = 1, trackNumber = 1),
+            tracks[1].copy(id = 3L, title = "Voice Clip", durationMs = 12_000L, folderPath = "WhatsApp/Audio", folderName = "Audio")
+        )
+        val repo = FakeAudioLibraryRepository(mixedTracks)
+        val prefs = InitialPreferencesRepository()
+        val viewModel = LibraryViewModel(repo, prefs)
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        // Default 30s min-duration filter hides 12s Voice Clip while availableFolders keeps all 2 folders
+        assertEquals(2, viewModel.uiState.value.availableFolders.size)
+        assertEquals(2, viewModel.uiState.value.tracks.size)
+
+        // Album detail orders tracks by disc/track number by default (Track One -> Track Two)
+        val skylines = viewModel.uiState.value.albums.first { it.title == "Skylines" }
+        viewModel.openAlbum(skylines)
+        assertEquals(listOf("Track One", "Track Two"), viewModel.uiState.value.collectionTracks.map { it.title })
+
+        // Excluding "Music/Chill" hides its tracks immediately across tabs
+        viewModel.setFolderIncluded("Music/Chill", included = false)
+        assertEquals(0, viewModel.uiState.value.tracks.size)
+    }
 }

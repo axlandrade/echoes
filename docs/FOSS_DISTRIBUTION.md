@@ -62,9 +62,9 @@ RepoType: git
 Repo: https://github.com/axlandrade/echoes.git
 
 Builds:
-  - versionName: 0.1.2
-    versionCode: 3
-    commit: v0.1.2
+  - versionName: 0.1.3
+    versionCode: 4
+    commit: v0.1.3
     subdir: app
     gradle:
       - foss
@@ -73,8 +73,8 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1.2
-CurrentVersionCode: 3
+CurrentVersion: 0.1.3
+CurrentVersionCode: 4
 ```
 
 ---

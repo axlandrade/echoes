@@ -39,6 +39,7 @@ fun AudioPermissionScreen(
     showSettingsFallback: Boolean,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
+    stepLabel: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -48,6 +49,15 @@ fun AudioPermissionScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        if (!stepLabel.isNullOrBlank()) {
+            Text(
+                text = stepLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+        }
+
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,

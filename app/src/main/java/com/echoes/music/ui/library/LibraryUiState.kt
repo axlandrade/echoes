@@ -56,5 +56,10 @@ data class LibraryUiState(
     val artists: List<Artist> = emptyList(),
     val folders: List<MusicFolder> = emptyList(),
     val selectedCollection: SelectedCollection? = null,
-    val collectionTracks: List<Track> = emptyList()
+    val collectionTracks: List<Track> = emptyList(),
+    /** Every folder containing audio, before library filters (used by the folder picker). */
+    val availableFolders: List<MusicFolder> = emptyList(),
+    val excludedFolders: Set<String> = emptySet(),
+    val minDurationFilterEnabled: Boolean = true,
+    val minDurationSeconds: Int = 30
 )

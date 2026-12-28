@@ -8,7 +8,7 @@ Once Google Play Console (`https://play.google.com/console`) completes identity 
 
 Generated via `./gradlew bundlePlayRelease` inside the reproducible Docker environment (kept outside Git in your private signing folder):
 
-- **Production Android App Bundle (`.aab`):** `echoes-play-vX.Y.Z.aab` (`app/build/outputs/bundle/playRelease/app-play-release.aab`)
+- **Production Android App Bundle (`.aab`):** `echoes-play-vX.Y.Z.aab` (`app/build/outputs/bundle/playRelease/app-play-release.aab` — compiled with `targetSdk 36`, Play Billing `8.0.0`, and native debug symbols embedded automatically via `ndk.debugSymbolLevel = "FULL"`)
 - **R8 Deobfuscation Mapping (`mapping.txt`):** `app/build/outputs/mapping/playRelease/mapping.txt` (upload alongside the `.aab` for readable crash stacktraces)
 - **High-Res App Icon (`512 x 512` 32-bit PNG):** `docs/assets/icon.png`
 - **Feature Graphic (`1024 x 500` PNG):** `docs/assets/playstore/feature_graphic.png`

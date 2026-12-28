@@ -1,0 +1,4 @@
+• Library filters in first-launch setup and Settings > Library: choose which folders to include and ignore short audio clips (15s / 30s / 60s) like voice notes and ringtones.
+• Album Order sorting (Disc & Track number) by default in Album details and in the Songs sort menu.
+• Full Light Mode and Follow System theme options alongside Dark and Pure Black AMOLED.
+• Updated target SDK to Android 16 (API 36).

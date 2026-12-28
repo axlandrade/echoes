@@ -7,6 +7,7 @@ import com.echoes.music.data.repository.InitialPreferencesRepository
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.NowPlayingStyle
+import com.echoes.music.domain.model.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,9 +92,11 @@ class SettingsViewModelTest {
 
         assertFalse(viewModel.uiState.value.isSupporter)
 
-        // Free palette persists immediately
+        // Free palette and Light/System theme modes persist immediately
         viewModel.selectAccentPalette(AccentPalette.ECHO_VIOLET)
+        viewModel.selectThemeMode(ThemeMode.LIGHT)
         assertEquals(AccentPalette.ECHO_VIOLET, prefsRepo.themePreferences.first().accentPalette)
+        assertEquals(ThemeMode.LIGHT, prefsRepo.themePreferences.first().themeMode)
 
         // Supporter-only cosmetics are strictly ignored while locked
         viewModel.selectPureBlackAmoled(true)

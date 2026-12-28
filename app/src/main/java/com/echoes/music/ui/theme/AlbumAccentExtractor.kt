@@ -18,17 +18,24 @@ import coil.request.SuccessResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+data class DynamicAlbumAccents(
+    val dark: Color,
+    val light: Color
+) {
+    fun forTheme(isDarkTheme: Boolean): Color = if (isDarkTheme) dark else light
+}
+
 /**
- * Extracts a readable, atmospheric accent color from the current album cover art
- * using Coil and AndroidX Palette, normalizing lightness for high contrast on dark surfaces.
+ * Extracts readable, atmospheric accent colors from the current album cover art
+ * using Coil and AndroidX Palette, normalizing lightness separately for Dark and Light modes.
  */
 object AlbumAccentExtractor {
 
-    suspend fun extractAccentColor(
+    suspend fun extractAccentColors(
         context: Context,
         albumArtUri: String?,
         imageLoader: ImageLoader = ImageLoader(context)
-    ): Color? {
+    ): DynamicAlbumAccents? {
         if (albumArtUri.isNullOrBlank()) return null
 
         return withContext(Dispatchers.IO) {
@@ -48,13 +55,21 @@ object AlbumAccentExtractor {
                         .maximumColorCount(16)
                         .generate()
 
-                    val rawRgb = palette.lightVibrantSwatch?.rgb
+                    val darkSourceRgb = palette.lightVibrantSwatch?.rgb
                         ?: palette.vibrantSwatch?.rgb
                         ?: palette.lightMutedSwatch?.rgb
                         ?: palette.dominantSwatch?.rgb
                         ?: return@withContext null
 
-                    normalizeForDarkTheme(rawRgb)
+                    val lightSourceRgb = palette.darkVibrantSwatch?.rgb
+                        ?: palette.vibrantSwatch?.rgb
+                        ?: palette.darkMutedSwatch?.rgb
+                        ?: darkSourceRgb
+
+                    DynamicAlbumAccents(
+                        dark = normalizeForDarkTheme(darkSourceRgb),
+                        light = normalizeForLightTheme(lightSourceRgb)
+                    )
                 }
             }.getOrNull()
         }
@@ -63,24 +78,36 @@ object AlbumAccentExtractor {
     internal fun normalizeForDarkTheme(rgb: Int): Color {
         val hsl = FloatArray(3)
         ColorUtils.colorToHSL(rgb, hsl)
-        // Ensure subtle vibrancy without neon harshness, and high legibility on deep graphite
+        // Subtle vibrancy without neon harshness, and high legibility on deep graphite
         hsl[1] = hsl[1].coerceIn(0.35f, 0.85f)
         hsl[2] = hsl[2].coerceIn(0.64f, 0.80f)
+        return Color(ColorUtils.HSLToColor(hsl))
+    }
+
+    internal fun normalizeForLightTheme(rgb: Int): Color {
+        val hsl = FloatArray(3)
+        ColorUtils.colorToHSL(rgb, hsl)
+        // Deep, saturated ink accent for high contrast (>= 4.5:1) against soft alabaster surfaces
+        hsl[1] = hsl[1].coerceIn(0.45f, 0.85f)
+        hsl[2] = hsl[2].coerceIn(0.32f, 0.43f)
         return Color(ColorUtils.HSLToColor(hsl))
     }
 }
 
 @Composable
-fun rememberDynamicAlbumAccent(albumArtUri: String?): Color? {
+fun rememberDynamicAlbumAccent(
+    albumArtUri: String?,
+    isDarkTheme: Boolean = true
+): Color? {
     val context = LocalContext.current
     val imageLoader = remember(context) { ImageLoader(context) }
-    var accentColor by remember { mutableStateOf<Color?>(null) }
+    var accents by remember { mutableStateOf<DynamicAlbumAccents?>(null) }
 
     LaunchedEffect(albumArtUri) {
-        accentColor = if (albumArtUri.isNullOrBlank()) {
+        accents = if (albumArtUri.isNullOrBlank()) {
             null
         } else {
-            AlbumAccentExtractor.extractAccentColor(
+            AlbumAccentExtractor.extractAccentColors(
                 context = context,
                 albumArtUri = albumArtUri,
                 imageLoader = imageLoader
@@ -88,5 +115,5 @@ fun rememberDynamicAlbumAccent(albumArtUri: String?): Color? {
         }
     }
 
-    return accentColor
+    return accents?.forTheme(isDarkTheme)
 }

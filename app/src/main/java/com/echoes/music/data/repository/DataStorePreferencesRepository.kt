@@ -6,13 +6,17 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.AppLanguage
+import com.echoes.music.domain.model.LibraryFilterDefaults
 import com.echoes.music.domain.model.NowPlayingStyle
 import com.echoes.music.domain.model.SortOrder
+import com.echoes.music.domain.model.ThemeMode
 import com.echoes.music.domain.model.ThemePreferences
 import com.echoes.music.domain.repository.PreferencesRepository
 import java.io.IOException
@@ -72,7 +76,17 @@ class DataStorePreferencesRepository(
                 appLanguage = parseEnumOrDefault(
                     raw = prefs[KEY_APP_LANGUAGE],
                     default = AppLanguage.ENGLISH
-                )
+                ),
+                themeMode = parseEnumOrDefault(
+                    raw = prefs[KEY_THEME_MODE],
+                    default = ThemeMode.DARK
+                ),
+                excludedFolders = prefs[KEY_EXCLUDED_FOLDERS] ?: emptySet(),
+                minDurationFilterEnabled = prefs[KEY_MIN_DURATION_ENABLED]
+                    ?: LibraryFilterDefaults.MIN_DURATION_ENABLED,
+                minDurationSeconds = prefs[KEY_MIN_DURATION_SECONDS]
+                    ?: LibraryFilterDefaults.MIN_DURATION_SECONDS,
+                hasCompletedLibrarySetup = prefs[KEY_LIBRARY_SETUP_DONE] ?: false
             )
         }
 
@@ -114,7 +128,42 @@ class DataStorePreferencesRepository(
         }
     }
 
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[KEY_THEME_MODE] = mode.name }
+    }
+
+    override suspend fun setFolderExcluded(folderPath: String, excluded: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_EXCLUDED_FOLDERS] ?: emptySet()
+            prefs[KEY_EXCLUDED_FOLDERS] = if (excluded) current + folderPath else current - folderPath
+        }
+    }
+
+    override suspend fun setMinDurationFilterEnabled(enabled: Boolean) {
+        dataStore.edit { it[KEY_MIN_DURATION_ENABLED] = enabled }
+    }
+
+    override suspend fun setMinDurationSeconds(seconds: Int) {
+        dataStore.edit { it[KEY_MIN_DURATION_SECONDS] = seconds.coerceAtLeast(0) }
+    }
+
+    override suspend fun completeLibrarySetup(useDefaults: Boolean) {
+        dataStore.edit { prefs ->
+            if (useDefaults) {
+                prefs[KEY_EXCLUDED_FOLDERS] = emptySet()
+                prefs[KEY_MIN_DURATION_ENABLED] = LibraryFilterDefaults.MIN_DURATION_ENABLED
+                prefs[KEY_MIN_DURATION_SECONDS] = LibraryFilterDefaults.MIN_DURATION_SECONDS
+            }
+            prefs[KEY_LIBRARY_SETUP_DONE] = true
+        }
+    }
+
     companion object {
+        private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        private val KEY_EXCLUDED_FOLDERS = stringSetPreferencesKey("excluded_folders")
+        private val KEY_MIN_DURATION_ENABLED = booleanPreferencesKey("min_duration_enabled")
+        private val KEY_MIN_DURATION_SECONDS = intPreferencesKey("min_duration_seconds")
+        private val KEY_LIBRARY_SETUP_DONE = booleanPreferencesKey("library_setup_done")
         private val KEY_PURE_BLACK_AMOLED = booleanPreferencesKey("pure_black_amoled")
         private val KEY_ACCENT_PALETTE = stringPreferencesKey("accent_palette")
         private val KEY_NOW_PLAYING_STYLE = stringPreferencesKey("now_playing_style")

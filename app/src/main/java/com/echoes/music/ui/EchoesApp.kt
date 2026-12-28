@@ -29,12 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.echoes.music.AppContainer
+import com.echoes.music.R
 import com.echoes.music.ui.components.MiniPlayerBar
 import com.echoes.music.ui.i18n.AppLocaleManager
 import com.echoes.music.ui.library.LibraryScreen
@@ -42,6 +44,7 @@ import com.echoes.music.ui.library.LibraryViewModel
 import com.echoes.music.ui.nowplaying.NowPlayingScreen
 import com.echoes.music.ui.nowplaying.QueueBottomSheet
 import com.echoes.music.ui.onboarding.LanguageOnboardingScreen
+import com.echoes.music.ui.onboarding.LibrarySetupScreen
 import com.echoes.music.ui.permissions.AudioPermissionHelper
 import com.echoes.music.ui.permissions.AudioPermissionScreen
 import com.echoes.music.ui.settings.LauncherIconSwitcher
@@ -49,7 +52,14 @@ import com.echoes.music.ui.settings.SettingsSupporterScreen
 import com.echoes.music.ui.settings.SettingsViewModel
 import com.echoes.music.ui.theme.EchoesTheme
 import com.echoes.music.ui.theme.rememberDynamicAlbumAccent
+import com.echoes.music.ui.theme.resolveIsDarkTheme
 import kotlin.random.Random
+
+private enum class ActiveSetupGate {
+    PERMISSION,
+    LIBRARY_SETUP,
+    READY
+}
 
 @Composable
 fun EchoesApp(appContainer: AppContainer) {
@@ -96,8 +106,11 @@ fun EchoesApp(appContainer: AppContainer) {
     var isQueueSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
 
+    val themeMode = mainUiState.themePreferences.themeMode
+    val isDarkTheme = resolveIsDarkTheme(themeMode)
     val dynamicAlbumAccent = rememberDynamicAlbumAccent(
-        albumArtUri = playbackState.currentTrack?.albumArtUri
+        albumArtUri = playbackState.currentTrack?.albumArtUri,
+        isDarkTheme = isDarkTheme
     )
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -124,10 +137,13 @@ fun EchoesApp(appContainer: AppContainer) {
         appContainer.playerController.connect()
     }
 
-    val onboardingCompleted = mainUiState.themePreferences.hasSelectedLanguage
+    val languageSelected = mainUiState.themePreferences.hasSelectedLanguage
+    val librarySetupCompleted = mainUiState.themePreferences.hasCompletedLibrarySetup
 
-    LaunchedEffect(hasAudioPermission, onboardingCompleted) {
-        if (onboardingCompleted && hasAudioPermission) {
+    // Scan MediaStore as soon as language is selected and audio permission is granted,
+    // so Step 3 (LibrarySetupScreen) immediately displays the detected folders.
+    LaunchedEffect(hasAudioPermission, languageSelected) {
+        if (languageSelected && hasAudioPermission) {
             appContainer.audioLibraryRepository.refreshLibrary()
         }
     }
@@ -140,6 +156,7 @@ fun EchoesApp(appContainer: AppContainer) {
     }
 
     EchoesTheme(
+        themeMode = themeMode,
         pureBlackAmoled = mainUiState.effectivePureBlackAmoled,
         accentPalette = mainUiState.effectiveAccentPalette,
         dynamicAlbumAccent = dynamicAlbumAccent
@@ -154,7 +171,8 @@ fun EchoesApp(appContainer: AppContainer) {
             return@EchoesTheme
         }
 
-        if (!onboardingCompleted) {
+        // Step 1 of Onboarding: Language selection
+        if (!languageSelected) {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background
             ) { onboardingPadding ->
@@ -180,6 +198,12 @@ fun EchoesApp(appContainer: AppContainer) {
             return@EchoesTheme
         }
 
+        val activeGate = when {
+            !hasAudioPermission -> ActiveSetupGate.PERMISSION
+            !librarySetupCompleted -> ActiveSetupGate.LIBRARY_SETUP
+            else -> ActiveSetupGate.READY
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background
@@ -198,13 +222,18 @@ fun EchoesApp(appContainer: AppContainer) {
                         .padding(innerPadding)
                 ) {
                     Crossfade(
-                        targetState = hasAudioPermission,
-                        label = "permissionGateCrossfade"
-                    ) { granted ->
-                        if (!granted) {
-                            AudioPermissionScreen(
+                        targetState = activeGate,
+                        label = "setupGateCrossfade"
+                    ) { gate ->
+                        when (gate) {
+                            ActiveSetupGate.PERMISSION -> AudioPermissionScreen(
                                 wasDenied = wasPermissionDenied,
                                 showSettingsFallback = showSettingsFallback,
+                                stepLabel = if (!librarySetupCompleted) {
+                                    stringResource(R.string.setup_step_label, 2, 3)
+                                } else {
+                                    null
+                                },
                                 onRequestPermission = {
                                     permissionLauncher.launch(AudioPermissionHelper.requiredPermission())
                                 },
@@ -212,8 +241,17 @@ fun EchoesApp(appContainer: AppContainer) {
                                     AudioPermissionHelper.openAppSettings(context)
                                 }
                             )
-                        } else {
-                            LibraryScreen(
+
+                            ActiveSetupGate.LIBRARY_SETUP -> LibrarySetupScreen(
+                                libraryUiState = libraryUiState,
+                                onToggleFolder = libraryViewModel::setFolderIncluded,
+                                onMinDurationFilterEnabledChange = libraryViewModel::setMinDurationFilterEnabled,
+                                onMinDurationSecondsChange = libraryViewModel::setMinDurationSeconds,
+                                onFinish = { libraryViewModel.completeLibrarySetup(useDefaults = false) },
+                                onSkip = { libraryViewModel.completeLibrarySetup(useDefaults = true) }
+                            )
+
+                            ActiveSetupGate.READY -> LibraryScreen(
                                 uiState = libraryUiState,
                                 currentTrackId = playbackState.currentTrack?.id,
                                 isPlaying = playbackState.isPlaying,
@@ -222,7 +260,7 @@ fun EchoesApp(appContainer: AppContainer) {
                                 onToggleSearch = libraryViewModel::toggleSearchVisibility,
                                 onSearchQueryChange = libraryViewModel::onSearchQueryChange,
                                 onClearSearch = libraryViewModel::clearSearch,
-                                onToggleSortOrder = libraryViewModel::toggleSortOrder,
+                                onSelectSortOrder = libraryViewModel::selectSortOrder,
                                 onRefreshLibrary = libraryViewModel::refreshLibrary,
                                 onPlayTracks = { tracks, startIndex, shuffle ->
                                     if (tracks.isNotEmpty()) {
@@ -249,7 +287,7 @@ fun EchoesApp(appContainer: AppContainer) {
                     // Persistent bottom Mini Player
                     val activeTrack = playbackState.currentTrack
                     AnimatedVisibility(
-                        visible = hasAudioPermission &&
+                        visible = activeGate == ActiveSetupGate.READY &&
                             activeTrack != null &&
                             !isNowPlayingExpanded &&
                             !isSettingsOpen,
@@ -291,6 +329,8 @@ fun EchoesApp(appContainer: AppContainer) {
             ) {
                 SettingsSupporterScreen(
                     uiState = settingsUiState,
+                    libraryUiState = libraryUiState,
+                    isDarkTheme = isDarkTheme,
                     dynamicAlbumAccent = dynamicAlbumAccent,
                     onBack = { isSettingsOpen = false },
                     onSupportClick = {
@@ -301,10 +341,14 @@ fun EchoesApp(appContainer: AppContainer) {
                     onRestorePurchases = settingsViewModel::restorePurchases,
                     onDismissMessage = settingsViewModel::dismissStatusMessage,
                     onSelectLanguage = settingsViewModel::selectAppLanguage,
+                    onSelectThemeMode = settingsViewModel::selectThemeMode,
                     onSelectAmoled = settingsViewModel::selectPureBlackAmoled,
                     onSelectPalette = settingsViewModel::selectAccentPalette,
                     onSelectNowPlayingStyle = settingsViewModel::selectNowPlayingStyle,
-                    onSelectAppIcon = settingsViewModel::selectAppIconVariant
+                    onSelectAppIcon = settingsViewModel::selectAppIconVariant,
+                    onToggleFolder = libraryViewModel::setFolderIncluded,
+                    onMinDurationFilterEnabledChange = libraryViewModel::setMinDurationFilterEnabled,
+                    onMinDurationSecondsChange = libraryViewModel::setMinDurationSeconds
                 )
             }
 

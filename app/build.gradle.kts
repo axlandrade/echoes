@@ -32,14 +32,17 @@ val hasReleaseSigning = !releaseStoreFile.isNullOrBlank() &&
 
 android {
     namespace = "com.echoes.music"
-    compileSdk = 35
+    compileSdk = 36
+    if (!isFossOnly) {
+        ndkVersion = "27.3.13750724"
+    }
 
     defaultConfig {
         applicationId = "com.echoes.music"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.2"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "0.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -86,6 +89,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (!isFossOnly) {
+                ndk {
+                    debugSymbolLevel = "FULL"
+                }
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }

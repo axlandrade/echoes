@@ -10,6 +10,7 @@ import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
+import com.echoes.music.domain.model.ThemeMode
 import com.echoes.music.domain.model.ThemePreferences
 import com.echoes.music.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,6 +55,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             preferencesRepository.setAppLanguage(language)
             onApplyAppLanguage(language)
+        }
+    }
+
+    fun selectThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            preferencesRepository.setThemeMode(mode)
         }
     }
 

@@ -39,18 +39,25 @@ class LibraryViewModel(
         filterInput
     ) { rawTracks, isRefreshing, themePrefs, input ->
         val sortOrder = themePrefs.sortOrder
-        val filteredTracks = LibraryOrganizer.filterAndSortTracks(
+        val libraryTracks = LibraryOrganizer.applyLibraryFilters(
             tracks = rawTracks,
+            excludedFolders = themePrefs.excludedFolders,
+            minDurationMs = themePrefs.minDurationMs
+        )
+        val filteredTracks = LibraryOrganizer.filterAndSortTracks(
+            tracks = libraryTracks,
             query = input.searchQuery,
             sortOrder = sortOrder
         )
 
         val collectionTracks = when (val collection = input.selectedCollection) {
             null -> emptyList()
-            is SelectedCollection.AlbumDetail -> filteredTracks.filter { track ->
-                track.albumId == collection.albumId &&
-                    track.album.equals(collection.title, ignoreCase = true)
-            }
+            is SelectedCollection.AlbumDetail -> LibraryOrganizer.sortByAlbumPosition(
+                filteredTracks.filter { track ->
+                    track.albumId == collection.albumId &&
+                        track.album.equals(collection.title, ignoreCase = true)
+                }
+            )
             is SelectedCollection.ArtistDetail -> filteredTracks.filter { track ->
                 track.artist.equals(collection.artistName, ignoreCase = true)
             }
@@ -65,13 +72,17 @@ class LibraryViewModel(
             searchQuery = input.searchQuery,
             isSearchVisible = input.isSearchVisible,
             sortOrder = sortOrder,
-            allTracksCount = rawTracks.size,
+            allTracksCount = libraryTracks.size,
             tracks = filteredTracks,
             albums = LibraryOrganizer.groupAlbums(filteredTracks, sortOrder),
             artists = LibraryOrganizer.groupArtists(filteredTracks),
             folders = LibraryOrganizer.groupFolders(filteredTracks),
             selectedCollection = input.selectedCollection,
-            collectionTracks = collectionTracks
+            collectionTracks = collectionTracks,
+            availableFolders = LibraryOrganizer.groupFolders(rawTracks),
+            excludedFolders = themePrefs.excludedFolders,
+            minDurationFilterEnabled = themePrefs.minDurationFilterEnabled,
+            minDurationSeconds = themePrefs.minDurationSeconds
         )
     }.stateIn(
         scope = viewModelScope,
@@ -107,13 +118,41 @@ class LibraryViewModel(
     }
 
     fun toggleSortOrder() {
-        val currentOrder = uiState.value.sortOrder
-        val nextOrder = when (currentOrder) {
+        val nextOrder = when (uiState.value.sortOrder) {
             SortOrder.TITLE_ASC -> SortOrder.DATE_ADDED_DESC
-            SortOrder.DATE_ADDED_DESC -> SortOrder.TITLE_ASC
+            SortOrder.DATE_ADDED_DESC -> SortOrder.ALBUM_ORDER
+            SortOrder.ALBUM_ORDER -> SortOrder.TITLE_ASC
         }
+        selectSortOrder(nextOrder)
+    }
+
+    fun selectSortOrder(sortOrder: SortOrder) {
         viewModelScope.launch {
-            preferencesRepository.setSortOrder(nextOrder)
+            preferencesRepository.setSortOrder(sortOrder)
+        }
+    }
+
+    fun setFolderIncluded(folderPath: String, included: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setFolderExcluded(folderPath, excluded = !included)
+        }
+    }
+
+    fun setMinDurationFilterEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setMinDurationFilterEnabled(enabled)
+        }
+    }
+
+    fun setMinDurationSeconds(seconds: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setMinDurationSeconds(seconds)
+        }
+    }
+
+    fun completeLibrarySetup(useDefaults: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.completeLibrarySetup(useDefaults)
         }
     }
 

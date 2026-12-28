@@ -55,6 +55,14 @@ fun LanguageOnboardingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Text(
+            text = "1 / 3",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,

@@ -116,7 +116,75 @@ object LibraryOrganizer {
                 compareByDescending<Track> { it.dateAddedEpochSeconds }
                     .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
             )
+            SortOrder.ALBUM_ORDER -> filtered.sortedWith(ALBUM_ORDER_COMPARATOR)
         }
+    }
+
+    /**
+     * Album order: albums A–Z (then album id to keep same-named albums apart), and inside each
+     * album disc number ascending → track number ascending, falling back to title A–Z when tags
+     * are missing (untagged tracks are placed after tagged ones).
+     */
+    val ALBUM_ORDER_COMPARATOR: Comparator<Track> =
+        compareBy<Track, String>(String.CASE_INSENSITIVE_ORDER) { it.album }
+            .thenBy { it.albumId }
+            .then(TRACK_POSITION_COMPARATOR)
+
+    /** Orders tracks belonging to the same album by disc → track, with an alphabetical fallback. */
+    val TRACK_POSITION_COMPARATOR: Comparator<Track>
+        get() = compareBy<Track> { if (it.discNumber > 0) it.discNumber else Int.MAX_VALUE }
+            .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
+
+    fun sortByAlbumPosition(tracks: List<Track>): List<Track> =
+        tracks.sortedWith(TRACK_POSITION_COMPARATOR)
+
+    /**
+     * Hides tracks stored in [excludedFolders] or shorter than [minDurationMs]
+     * (voice notes, messaging app audio, ringtones). A [minDurationMs] of 0 disables the check.
+     */
+    fun applyLibraryFilters(
+        tracks: List<Track>,
+        excludedFolders: Set<String>,
+        minDurationMs: Long
+    ): List<Track> {
+        if (excludedFolders.isEmpty() && minDurationMs <= 0L) return tracks
+        return tracks.filter { track ->
+            track.folderPath !in excludedFolders &&
+                (minDurationMs <= 0L || track.durationMs >= minDurationMs)
+        }
+    }
+
+    /**
+     * Decodes Android's MediaStore TRACK column, which uses the `DTTT` format: the thousands
+     * digit is the disc number and the last three digits are the track (e.g. 2003 = disc 2,
+     * track 3). Explicit DISC_NUMBER / CD_TRACK_NUMBER tags (Android 11+, e.g. "2/3") take
+     * precedence when present.
+     *
+     * @return a pair of (discNumber, trackNumber); 0 means unknown.
+     */
+    fun decodeTrackPosition(
+        rawTrack: Int?,
+        discNumberTag: String? = null,
+        cdTrackNumberTag: String? = null
+    ): Pair<Int, Int> {
+        val raw = (rawTrack ?: 0).coerceAtLeast(0)
+        var disc = if (raw >= 1000) raw / 1000 else 0
+        var track = raw % 1000
+
+        val explicitDisc = parseLeadingNumber(discNumberTag)
+        if (explicitDisc > 0) disc = explicitDisc
+
+        if (track == 0) {
+            track = parseLeadingNumber(cdTrackNumberTag)
+        }
+        return disc to track
+    }
+
+    /** Parses the leading integer of tags such as "3", "03/12" or " 2 " (0 if absent). */
+    fun parseLeadingNumber(raw: String?): Int {
+        val digits = raw?.trim()?.takeWhile { it.isDigit() }.orEmpty()
+        return digits.toIntOrNull()?.coerceAtLeast(0) ?: 0
     }
 
     fun groupAlbums(tracks: List<Track>, sortOrder: SortOrder = SortOrder.TITLE_ASC): List<Album> {
@@ -134,7 +202,7 @@ object LibraryOrganizer {
             }
 
         return when (sortOrder) {
-            SortOrder.TITLE_ASC -> albums.sortedWith(
+            SortOrder.TITLE_ASC, SortOrder.ALBUM_ORDER -> albums.sortedWith(
                 compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }
             )
             SortOrder.DATE_ADDED_DESC -> {

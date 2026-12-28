@@ -3,7 +3,12 @@
     <string name="app_name">Echoes</string>
     <string name="tagline">Sua música local. Minimalista, atmosférica e livre.</string>
 
-    <!-- Permission screen -->
+    <!-- Onboarding & Permission screen -->
+    <string name="setup_step_label">Etapa %1$d de %2$d</string>
+    <string name="setup_library_title">Configure sua biblioteca</string>
+    <string name="setup_library_subtitle">Escolha quais pastas exibir e oculte áudios de mensagens, gravações ou toques curtos.</string>
+    <string name="setup_finish">Concluir</string>
+    <string name="setup_skip">Pular / Usar padrão</string>
     <string name="permission_title">Sua música, no seu dispositivo</string>
     <string name="permission_explanation" formatted="false">Para exibir e reproduzir suas faixas locais, o Echoes precisa de permissão de leitura dos arquivos de áudio. Tudo funciona 100% offline, sem coleta de dados ou acesso à internet.</string>
     <string name="permission_denied_explanation">Sem acesso aos arquivos de áudio, o Echoes não consegue listar suas músicas locais. Você pode conceder a permissão abaixo ou ativá-la nas configurações do Android.</string>
@@ -21,6 +26,7 @@
     <string name="search_placeholder">Buscar título, artista ou álbum…</string>
     <string name="sort_az">A–Z</string>
     <string name="sort_recent">Mais recentes</string>
+    <string name="sort_album_order">Ordem do álbum</string>
     <string name="action_play_all">Reproduzir</string>
     <string name="action_shuffle_all">Aleatório</string>
     <string name="library_empty_title">Nenhuma música encontrada</string>
@@ -58,9 +64,14 @@
     <string name="language_section_label">Idioma</string>
     <string name="language_pt_br">Português (Brasil)</string>
     <string name="language_en">English</string>
+    <string name="theme_mode_label">Tema</string>
+    <string name="theme_mode_dark">Escuro</string>
+    <string name="theme_mode_light">Claro</string>
+    <string name="theme_mode_system">Seguir o sistema</string>
     <string name="cosmetics_section_title">Aparência &amp; Extras Cosméticos</string>
     <string name="cosmetic_amoled_label">Preto Puro (AMOLED)</string>
     <string name="cosmetic_amoled_desc">Fundo #000000 absoluto para telas OLED.</string>
+    <string name="cosmetic_amoled_dark_only_desc">Fundo #000000 absoluto para telas OLED (aplicável no tema escuro).</string>
     <string name="cosmetic_palette_label">Paleta de Cores</string>
     <string name="palette_dynamic">Capa Dinâmica</string>
     <string name="palette_violet">Violeta Echo</string>
@@ -75,6 +86,14 @@
     <string name="icon_amber">AMOLED Âmbar</string>
     <string name="icon_aurora">Aurora Noturna</string>
     <string name="supporter_tag">Apoiador</string>
+    <string name="library_settings_section_title">Biblioteca</string>
+    <string name="library_folders_label">Pastas da biblioteca</string>
+    <string name="library_folders_desc">Escolha quais pastas de áudio exibir nas abas Músicas, Álbuns, Artistas e na busca.</string>
+    <string name="library_folders_empty">Nenhuma pasta com arquivos de áudio detectada no dispositivo.</string>
+    <string name="min_duration_label">Duração mínima do áudio</string>
+    <string name="min_duration_desc">Ignorar áudios curtos de mensagens, gravações de voz e toques.</string>
+    <string name="min_duration_option">%1$ds</string>
+    <string name="min_duration_option_recommended">%1$s (recomendado)</string>
     <string name="about_section_title">Código Aberto &amp; Licença</string>
     <string name="about_open_source_body">O Echoes é software livre distribuído sob a licença GNU GPLv3, sem anúncios, sem rastreadores e sem permissão de acesso à internet no aplicativo.</string>
     <string name="about_github_cta">Ver código-fonte no GitHub</string>

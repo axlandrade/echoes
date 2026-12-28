@@ -110,6 +110,67 @@ class LibraryOrganizerTest {
     }
 
     @Test
+    fun `decodeTrackPosition handles Android DTTT format and explicit disc or track tags`() {
+        assertEquals(2 to 3, LibraryOrganizer.decodeTrackPosition(rawTrack = 2003))
+        assertEquals(1 to 12, LibraryOrganizer.decodeTrackPosition(rawTrack = 1012))
+        assertEquals(0 to 7, LibraryOrganizer.decodeTrackPosition(rawTrack = 7))
+        assertEquals(0 to 0, LibraryOrganizer.decodeTrackPosition(rawTrack = null))
+        assertEquals(
+            3 to 5,
+            LibraryOrganizer.decodeTrackPosition(
+                rawTrack = 0,
+                discNumberTag = "3/4",
+                cdTrackNumberTag = "05/14"
+            )
+        )
+    }
+
+    @Test
+    fun `ALBUM_ORDER sorts albums A-Z then disc and track ascending with title fallback`() {
+        val multiAlbumTracks = listOf(
+            sampleTracks[0].copy(id = 10L, album = "Zenith", albumId = 300L, discNumber = 1, trackNumber = 2, title = "B"),
+            sampleTracks[0].copy(id = 11L, album = "Zenith", albumId = 300L, discNumber = 1, trackNumber = 1, title = "Z"),
+            sampleTracks[0].copy(id = 12L, album = "Alpha", albumId = 100L, discNumber = 2, trackNumber = 1, title = "Intro D2"),
+            sampleTracks[0].copy(id = 13L, album = "Alpha", albumId = 100L, discNumber = 1, trackNumber = 3, title = "Outro D1"),
+            sampleTracks[0].copy(id = 14L, album = "Alpha", albumId = 100L, discNumber = 0, trackNumber = 0, title = "Bonus Untagged")
+        )
+
+        val ordered = LibraryOrganizer.filterAndSortTracks(
+            tracks = multiAlbumTracks,
+            query = "",
+            sortOrder = SortOrder.ALBUM_ORDER
+        )
+        assertEquals(listOf(13L, 12L, 14L, 11L, 10L), ordered.map { it.id })
+    }
+
+    @Test
+    fun `applyLibraryFilters excludes hidden folders and short voice clips`() {
+        val tracksWithNoise = sampleTracks + listOf(
+            sampleTracks[0].copy(
+                id = 90L,
+                title = "PTT-20261227-WA0001",
+                durationMs = 12_000L,
+                folderName = "WhatsApp Voice Notes",
+                folderPath = "Android/media/com.whatsapp/Voice Notes"
+            ),
+            sampleTracks[0].copy(
+                id = 91L,
+                title = "Long Podcast Note",
+                durationMs = 120_000L,
+                folderName = "WhatsApp Audio",
+                folderPath = "Android/media/com.whatsapp/WhatsApp Audio"
+            )
+        )
+
+        val filtered = LibraryOrganizer.applyLibraryFilters(
+            tracks = tracksWithNoise,
+            excludedFolders = setOf("Android/media/com.whatsapp/WhatsApp Audio"),
+            minDurationMs = 30_000L
+        )
+        assertEquals(listOf(1L, 2L, 3L), filtered.map { it.id })
+    }
+
+    @Test
     fun `groupAlbums, groupArtists and groupFolders aggregate track counts accurately`() {
         val albums = LibraryOrganizer.groupAlbums(sampleTracks, SortOrder.TITLE_ASC)
         assertEquals(2, albums.size)

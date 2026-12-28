@@ -3,7 +3,12 @@
     <string name="app_name">Echoes</string>
     <string name="tagline">Your local music. Minimalist, atmospheric, and free.</string>
 
-    <!-- Permission screen -->
+    <!-- Onboarding & Permission screen -->
+    <string name="setup_step_label">Step %1$d of %2$d</string>
+    <string name="setup_library_title">Clean up your library</string>
+    <string name="setup_library_subtitle">Choose which folders to include and filter out voice notes, ringtones, or short clips.</string>
+    <string name="setup_finish">Finish</string>
+    <string name="setup_skip">Skip / Use defaults</string>
     <string name="permission_title">Your music, on your device</string>
     <string name="permission_explanation" formatted="false">To browse and play your local tracks, Echoes needs permission to read audio files. Everything runs 100% offline, with zero data collection or internet access.</string>
     <string name="permission_denied_explanation">Without audio file access, Echoes cannot list your local songs. You can grant permission below or enable it in Android Settings.</string>
@@ -21,6 +26,7 @@
     <string name="search_placeholder">Search title, artist, or album…</string>
     <string name="sort_az">A–Z</string>
     <string name="sort_recent">Most recent</string>
+    <string name="sort_album_order">Album order</string>
     <string name="action_play_all">Play</string>
     <string name="action_shuffle_all">Shuffle</string>
     <string name="library_empty_title">No music found</string>
@@ -58,9 +64,14 @@
     <string name="language_section_label">Language</string>
     <string name="language_pt_br">Português (Brasil)</string>
     <string name="language_en">English</string>
+    <string name="theme_mode_label">Theme</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_system">Follow system</string>
     <string name="cosmetics_section_title">Appearance &amp; Cosmetics</string>
     <string name="cosmetic_amoled_label">Pure Black (AMOLED)</string>
     <string name="cosmetic_amoled_desc">True #000000 background for OLED displays.</string>
+    <string name="cosmetic_amoled_dark_only_desc">True #000000 background for OLED displays (applies in Dark theme).</string>
     <string name="cosmetic_palette_label">Color Palette</string>
     <string name="palette_dynamic">Dynamic Cover</string>
     <string name="palette_violet">Echo Violet</string>
@@ -75,6 +86,14 @@
     <string name="icon_amber">AMOLED Amber</string>
     <string name="icon_aurora">Midnight Aurora</string>
     <string name="supporter_tag">Supporter</string>
+    <string name="library_settings_section_title">Library</string>
+    <string name="library_folders_label">Library folders</string>
+    <string name="library_folders_desc">Choose which audio folders to include across Songs, Albums, Artists, and Search.</string>
+    <string name="library_folders_empty">No audio folders detected on this device yet.</string>
+    <string name="min_duration_label">Minimum audio duration</string>
+    <string name="min_duration_desc">Ignore short voice notes, notification sounds, and clips.</string>
+    <string name="min_duration_option">%1$ds</string>
+    <string name="min_duration_option_recommended">%1$s (recommended)</string>
     <string name="about_section_title">Open Source &amp; License</string>
     <string name="about_open_source_body">Echoes is free software distributed under the GNU GPLv3 license, with zero ads, zero trackers, and no internet permission in the app.</string>
     <string name="about_github_cta">View source code on GitHub</string>

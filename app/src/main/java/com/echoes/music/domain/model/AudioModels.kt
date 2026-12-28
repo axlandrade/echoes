@@ -12,7 +12,11 @@ data class Track(
     val albumArtUri: String?,
     val folderName: String,
     val folderPath: String,
-    val dateAddedEpochSeconds: Long
+    val dateAddedEpochSeconds: Long,
+    /** Track number within its disc (0 when the tag is missing). */
+    val trackNumber: Int = 0,
+    /** Disc number (0 when the tag is missing). */
+    val discNumber: Int = 0
 )
 
 data class Album(
@@ -38,5 +42,7 @@ data class MusicFolder(
 
 enum class SortOrder {
     TITLE_ASC,
-    DATE_ADDED_DESC
+    DATE_ADDED_DESC,
+    /** Albums A–Z, then disc number ascending, then track number ascending. */
+    ALBUM_ORDER
 }

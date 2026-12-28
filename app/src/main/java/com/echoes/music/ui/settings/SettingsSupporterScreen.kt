@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -49,8 +50,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,27 +65,40 @@ import com.echoes.music.domain.model.AccentPalette
 import com.echoes.music.domain.model.AppIconVariant
 import com.echoes.music.domain.model.AppLanguage
 import com.echoes.music.domain.model.NowPlayingStyle
+import com.echoes.music.domain.model.ThemeMode
 import com.echoes.music.ui.i18n.AppLocaleManager
+import com.echoes.music.ui.library.LibraryFilterSettingsContent
+import com.echoes.music.ui.library.LibraryUiState
 import com.echoes.music.ui.theme.AmberGlow
+import com.echoes.music.ui.theme.AmberGlowLight
 import com.echoes.music.ui.theme.AuroraTeal
+import com.echoes.music.ui.theme.AuroraTealLight
 import com.echoes.music.ui.theme.EchoViolet
+import com.echoes.music.ui.theme.EchoVioletLight
 import com.echoes.music.ui.theme.RoseNebula
+import com.echoes.music.ui.theme.RoseNebulaLight
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsSupporterScreen(
     uiState: SettingsUiState,
+    libraryUiState: LibraryUiState,
+    isDarkTheme: Boolean,
     dynamicAlbumAccent: Color?,
     onBack: () -> Unit,
     onSupportClick: () -> Unit,
     onRestorePurchases: () -> Unit,
     onDismissMessage: () -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
+    onSelectThemeMode: (ThemeMode) -> Unit,
     onSelectAmoled: (Boolean) -> Unit,
     onSelectPalette: (AccentPalette) -> Unit,
     onSelectNowPlayingStyle: (NowPlayingStyle) -> Unit,
     onSelectAppIcon: (AppIconVariant) -> Unit,
+    onToggleFolder: (folderPath: String, included: Boolean) -> Unit,
+    onMinDurationFilterEnabledChange: (Boolean) -> Unit,
+    onMinDurationSecondsChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -92,6 +108,7 @@ fun SettingsSupporterScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val effectiveAmoled = isSupporter && prefs.pureBlackAmoled
+    val amoledApplicable = isSupporter && isDarkTheme
     val effectivePalette = if (isSupporter || !prefs.accentPalette.requiresSupporter) {
         prefs.accentPalette
     } else {
@@ -107,6 +124,11 @@ fun SettingsSupporterScreen(
     } else {
         AppIconVariant.DEFAULT_GRAPHITE
     }
+
+    val violetSwatch = if (isDarkTheme) EchoViolet else EchoVioletLight
+    val auroraSwatch = if (isDarkTheme) AuroraTeal else AuroraTealLight
+    val amberSwatch = if (isDarkTheme) AmberGlow else AmberGlowLight
+    val roseSwatch = if (isDarkTheme) RoseNebula else RoseNebulaLight
 
     BackHandler(onBack = onBack)
 
@@ -167,7 +189,7 @@ fun SettingsSupporterScreen(
                     )
                 }
 
-                // 2. Appearance & Cosmetics Controls (no inline visual preview card)
+                // 2. Appearance & Cosmetics Controls
                 item(key = "cosmetics_controls") {
                     Surface(
                         shape = RoundedCornerShape(22.dp),
@@ -217,12 +239,47 @@ fun SettingsSupporterScreen(
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Pure Black AMOLED Toggle
+                            // Theme Mode Selector (Dark / Light / Follow system — always free)
+                            Text(
+                                text = stringResource(R.string.theme_mode_label),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                StyleOptionChip(
+                                    label = stringResource(R.string.theme_mode_dark),
+                                    selected = prefs.themeMode == ThemeMode.DARK,
+                                    locked = false,
+                                    onClick = { onSelectThemeMode(ThemeMode.DARK) }
+                                )
+                                StyleOptionChip(
+                                    label = stringResource(R.string.theme_mode_light),
+                                    selected = prefs.themeMode == ThemeMode.LIGHT,
+                                    locked = false,
+                                    onClick = { onSelectThemeMode(ThemeMode.LIGHT) }
+                                )
+                                StyleOptionChip(
+                                    label = stringResource(R.string.theme_mode_system),
+                                    selected = prefs.themeMode == ThemeMode.SYSTEM,
+                                    locked = false,
+                                    onClick = { onSelectThemeMode(ThemeMode.SYSTEM) }
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(18.dp))
+
+                            // Pure Black AMOLED Toggle (applies when Dark theme is active)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .alpha(if (isDarkTheme) 1f else 0.55f)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .clickable(enabled = isSupporter) {
+                                    .clickable(enabled = amoledApplicable) {
                                         onSelectAmoled(!effectiveAmoled)
                                     }
                                     .padding(vertical = 6.dp),
@@ -242,16 +299,16 @@ fun SettingsSupporterScreen(
                                     }
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = stringResource(R.string.cosmetic_amoled_desc),
+                                        text = stringResource(R.string.cosmetic_amoled_dark_only_desc),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Switch(
-                                    checked = effectiveAmoled,
+                                    checked = effectiveAmoled && isDarkTheme,
                                     onCheckedChange = onSelectAmoled,
-                                    enabled = isSupporter,
+                                    enabled = amoledApplicable,
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                         checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -277,35 +334,35 @@ fun SettingsSupporterScreen(
                             ) {
                                 PaletteSwatchChip(
                                     label = stringResource(R.string.palette_dynamic),
-                                    swatchColor = dynamicAlbumAccent ?: EchoViolet,
+                                    swatchColor = dynamicAlbumAccent ?: violetSwatch,
                                     selected = effectivePalette == AccentPalette.DYNAMIC_ALBUM,
                                     locked = false,
                                     onClick = { onSelectPalette(AccentPalette.DYNAMIC_ALBUM) }
                                 )
                                 PaletteSwatchChip(
                                     label = stringResource(R.string.palette_violet),
-                                    swatchColor = EchoViolet,
+                                    swatchColor = violetSwatch,
                                     selected = effectivePalette == AccentPalette.ECHO_VIOLET,
                                     locked = false,
                                     onClick = { onSelectPalette(AccentPalette.ECHO_VIOLET) }
                                 )
                                 PaletteSwatchChip(
                                     label = stringResource(R.string.palette_aurora),
-                                    swatchColor = AuroraTeal,
+                                    swatchColor = auroraSwatch,
                                     selected = effectivePalette == AccentPalette.AURORA_TEAL,
                                     locked = !isSupporter,
                                     onClick = { onSelectPalette(AccentPalette.AURORA_TEAL) }
                                 )
                                 PaletteSwatchChip(
                                     label = stringResource(R.string.palette_amber),
-                                    swatchColor = AmberGlow,
+                                    swatchColor = amberSwatch,
                                     selected = effectivePalette == AccentPalette.AMBER_GLOW,
                                     locked = !isSupporter,
                                     onClick = { onSelectPalette(AccentPalette.AMBER_GLOW) }
                                 )
                                 PaletteSwatchChip(
                                     label = stringResource(R.string.palette_rose),
-                                    swatchColor = RoseNebula,
+                                    swatchColor = roseSwatch,
                                     selected = effectivePalette == AccentPalette.ROSE_NEBULA,
                                     locked = !isSupporter,
                                     onClick = { onSelectPalette(AccentPalette.ROSE_NEBULA) }
@@ -377,7 +434,47 @@ fun SettingsSupporterScreen(
                     }
                 }
 
-                // 3. Open Source, Privacy & GPLv3 Section
+                // 3. Library Filters Section (Folders & Minimum Audio Duration)
+                item(key = "library_filters_section") {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(18.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.LibraryMusic,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.library_settings_section_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            LibraryFilterSettingsContent(
+                                folders = libraryUiState.availableFolders,
+                                excludedFolders = libraryUiState.excludedFolders,
+                                minDurationFilterEnabled = libraryUiState.minDurationFilterEnabled,
+                                minDurationSeconds = libraryUiState.minDurationSeconds,
+                                isScanning = libraryUiState.isRefreshing,
+                                onToggleFolder = onToggleFolder,
+                                onMinDurationFilterEnabledChange = onMinDurationFilterEnabledChange,
+                                onMinDurationSecondsChange = onMinDurationSecondsChange
+                            )
+                        }
+                    }
+                }
+
+                // 4. Open Source, Privacy & GPLv3 Section
                 item(key = "about_open_source") {
                     Surface(
                         shape = RoundedCornerShape(22.dp),
@@ -457,10 +554,12 @@ private fun PaletteSwatchChip(
     locked: Boolean,
     onClick: () -> Unit
 ) {
+    val checkTint = if (swatchColor.luminance() > 0.5f) Color(0xFF0F1014) else Color.White
+
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (selected) {
-            swatchColor.copy(alpha = 0.18f)
+            swatchColor.copy(alpha = 0.16f)
         } else {
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
         },
@@ -489,7 +588,7 @@ private fun PaletteSwatchChip(
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = null,
-                        tint = Color(0xFF0F1014),
+                        tint = checkTint,
                         modifier = Modifier.size(13.dp)
                     )
                 }
